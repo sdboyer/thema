@@ -13,11 +13,11 @@ How values from definitions are presented.
 - unwrapped drops the wrapper, keeping the lets beside it (withComprehension)
   and the imports (closedImport), and embeds contents that are not a struct
   literal (unified). What the contents close themselves stays: close() and a
-  definition they declare or embed (authorClosed). A value closed only where it
-  is held, as a schema of a lineage held in a definition is, loses that
-  closedness (held). One that declares _#def itself (authorDefLabel), or that
-  CUE writes with no wrapper because it embeds a definition (embedsOwn), is
-  as documented writes it.
+  definition they declare or embed (authorClosed). A value closed only by what
+  encloses it, as a schema of a lineage in a definition is, loses that
+  closedness (enclosed). One that declares _#def itself (authorDefLabel), or
+  that CUE writes with no wrapper because it embeds a definition (embedsOwn),
+  is as documented writes it.
 - written: Expr() splits a reference into two operands, a nil one and the
   reference itself (definition: <nil>, #A).
 -- in.cue --
@@ -46,7 +46,7 @@ cases: {
 	hiddenDefinition:  _#H
 	closedImport:      #I
 	authorClosed:      #K
-	held:              holder.x.schema
+	enclosed:          holder.x.schema
 	embedsOwn: {#S, #S: {a: int}}
 }
 -- conjunct 0 --
@@ -175,7 +175,7 @@ _#H
 <nil>
 >> operand 1
 #K
-## held
+## enclosed
 >> operand 0
 holder.x
 >> operand 1
@@ -287,7 +287,7 @@ _#def: s: strings.MinRunes(1)
 		#D2: z: int
 	}
 }
-## held
+## enclosed
 {
 	_#def
 	_#def: {
@@ -326,7 +326,7 @@ _#H
 #I
 ## authorClosed
 #K
-## held
+## enclosed
 holder.x.schema
 ## embedsOwn
 {
@@ -370,7 +370,7 @@ s: strings.MinRunes(1)
 	n: y: int
 	d: z: int
 }
-## held
+## enclosed
 {
 	a: int
 	n: b: int
@@ -400,8 +400,8 @@ error: cases.hiddenDefinition.a: incomplete value int
 error: cases.closedImport.s: incomplete value strings.MinRunes(1)
 ## authorClosed
 error: cases.authorClosed.c.x: incomplete value int (and 2 more errors)
-## held
-error: cases.held.a: incomplete value int (and 1 more errors)
+## enclosed
+error: cases.enclosed.a: incomplete value int (and 1 more errors)
 ## embedsOwn
 error: cases.embedsOwn.a: incomplete value int
 -- out/documented --
@@ -506,7 +506,7 @@ _#def: s: strings.MinRunes(1)
 		#D2: z: int
 	}
 }
-## held
+## enclosed
 {
 	_#def
 	_#def: {
@@ -621,7 +621,7 @@ _#def: s: strings.MinRunes(1)
 		#D2: z: int
 	}
 }
-## held
+## enclosed
 {
 	_#def
 	_#def: {
@@ -717,7 +717,7 @@ s: strings.MinRunes(1)
 	d: #D2
 	#D2: z: int
 }
-## held
+## enclosed
 {
 	a: int
 	n: b: int

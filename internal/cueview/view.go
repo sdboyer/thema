@@ -158,7 +158,7 @@ func Documented(v cue.Value) (ast.Node, error) {
 // closedness of v as a whole. Documented writes a recursively closed v (a
 // definition, or a value reached through one) as {_#def, _#def: X}, where X
 // is v's contents; Unwrapped writes X, with the lets and imports the wrapper
-// held beside it. What v's contents close themselves is in X and stays:
+// had beside it. What v's contents close themselves is in X and stays:
 // close({...}), a definition X declares (d: #D), and one X embeds
 // ({#D, #D: ...}, which CUE writes with no wrapper at all).
 //
@@ -167,8 +167,8 @@ func Documented(v cue.Value) (ast.Node, error) {
 // written into text an author keeps, is a hidden definition of the author's.
 //
 // Use it only where v's closedness as a whole is not part of what v is
-// because it comes from where v is held, such as a schema of a lineage held
-// in a definition (#256). Deciding that is the caller's: Unwrapped drops the
+// because it comes from what encloses v, such as a schema of a lineage in a
+// definition (#256). Deciding that is the caller's: Unwrapped drops the
 // closedness whatever its origin. Its quirks, besides Documented's:
 //
 //   - A v that declares a field _#def of its own is written as Documented
