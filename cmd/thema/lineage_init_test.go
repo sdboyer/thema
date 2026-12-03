@@ -154,7 +154,7 @@ const openapiCmd = "openapi"
 
 // TestLineageInit checks that each kind of init writes a new lineage's
 // directory, whose tip is formatted, binds on the development path as 0.0,
-// and holds the schema init printed in the normal form before it wrote the
+// and contains the schema init printed in the normal form before it wrote the
 // authoring form; normalForm is that earlier output, verbatim. With --stdout,
 // init prints the same tip and writes nothing.
 func TestLineageInit(t *testing.T) {
@@ -524,8 +524,8 @@ func TestLineageInitDir(t *testing.T) {
 }
 
 // TestLineageInitRefusesLineage checks that init never writes into a
-// directory that already holds a lineage's version files, and writes into
-// one that holds anything else.
+// directory that already contains a lineage's version files, and writes into
+// one that contains anything else.
 func TestLineageInitRefusesLineage(t *testing.T) {
 	cases := []struct {
 		name  string

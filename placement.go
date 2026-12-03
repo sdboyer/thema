@@ -15,13 +15,13 @@ import (
 // A reference resolves, in the value, to a root and an absolute path in that
 // root (cue.Value.ReferencePath). Which root, and so which path, is up to the
 // evaluator, not the lineage. Bound where it is declared, the lineage's
-// references resolve in the root that holds it, at its path there. Re-exported
-// from another package (flagship: ship), the evaluator shares the imported
-// package's value, and they resolve in that package's root, at the lineage's
-// path there, which may be no path at all. Unified with something else where
-// it is re-exported (flagship: thema.Lineage & ship), the value is evaluated
-// afresh, and they resolve in the re-exporting root again. The lineage is the
-// same in each case; what differs is the CUE around it.
+// references resolve in the root that contains it, at its path there.
+// Re-exported from another package (flagship: ship), the evaluator shares the
+// imported package's value, and they resolve in that package's root, at the
+// lineage's path there, which may be no path at all. Unified with something
+// else where it is re-exported (flagship: thema.Lineage & ship), the value is
+// evaluated afresh, and they resolve in the re-exporting root again. The
+// lineage is the same in each case; what differs is the CUE around it.
 //
 // So the lineage has placements: each root it is declared in, and its path
 // there. The first is the root and path BindLineage was given. The others are found
@@ -56,7 +56,7 @@ type placement struct {
 // placements are the places one lineage is declared.
 type placements struct {
 	lin cue.Value
-	// list holds the placements, longest path first, so that a path under
+	// list stores the placements, longest path first, so that a path under
 	// several is placed under the innermost.
 	list []placement
 }
@@ -134,7 +134,7 @@ func (pl *placements) rel(root cue.Value, p cue.Path) (cue.Path, bool) {
 }
 
 // relByPath is rel for a path whose root is not known: the path of a value the
-// evaluator reached by dereferencing a struct it holds, which encloses the
+// evaluator reached by dereferencing a struct it keeps, which encloses the
 // reference being walked and so lies in the root the reference is evaluated
 // in, whichever that is. It is placed under the innermost placement it lies
 // under whose relative path the lineage has.
@@ -174,7 +174,7 @@ func (pl *placements) paths() []cue.Path {
 // outside the lineage's text (docs/invariants.md, References). The lineage's
 // text is the conjuncts that declare its schemas; a joinSchema written in one
 // of them is the lineage's own. Any other conjunct that sets a joinSchema
-// narrows it: a struct at the use (request & {joinSchema: X}), a field held
+// narrows it: a struct at the use (request & {joinSchema: X}), a field
 // elsewhere (request & _narrow), or a definition the lineage is unified with
 // (#Op: headers: thema.Lineage & {joinSchema: X}). References are followed to
 // the conjuncts they are made of, as placements are. A lineage that declares

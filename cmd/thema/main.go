@@ -223,7 +223,7 @@ func warn(err error) {
 	diag.Render(os.Stderr, diag.From(err, diag.Context{}), diag.RenderOptions{Source: readSource, Rel: cwd}) //nolint:forbidigo // warn writes warnings to stderr in either format
 }
 
-// inlineSources holds text that was read from somewhere diagnostics cannot
+// inlineSources keeps text that was read from somewhere diagnostics cannot
 // reread, such as data on stdin, under the name its positions carry.
 var inlineSources = map[string][]byte{}
 

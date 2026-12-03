@@ -1,6 +1,6 @@
 // Stages and publishes thema's npm packages, for the release workflow and
 // for CI's rehearsal of it. Each package is staged in a directory of its
-// own, holding only what it publishes, with a manifest derived from the one
+// own, containing only what it publishes, with a manifest derived from the one
 // in this tree:
 //
 //   @sdboyer/thema-ui          components/: the built library (npm run build
@@ -26,7 +26,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // packages are the published packages, in the order publish publishes them,
-// each by the directory in playground/ holding its manifest and README.
+// each by the directory in playground/ containing its manifest and README.
 // bundled says its dependencies are compiled into what it ships, so the
 // published manifest declares none.
 export const packages = [

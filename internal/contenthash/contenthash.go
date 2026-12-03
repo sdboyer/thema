@@ -28,7 +28,7 @@
 // message is not a fix to a published lens. Fixing a published lens changes
 // the lens digest and leaves the schema digest alone.
 // Only lenses that exist are hashed: a minor version's forward lens is
-// implicit, so its edge holds only the backward lens. The first version has no
+// implicit, so its edge has only the backward lens. The first version has no
 // predecessor and no lenses; its lens digest is that of the empty edge, whose
 // canonical form is {}: the constant sha256("{}"), computed like any other.
 //
@@ -133,7 +133,7 @@ func Sum(form string) Digest { return digest(form) }
 
 // LensForm returns the canonical form of the lenses on the edge into version v
 // of the lineage lin, whose digest is the lens part of v's ID: a struct with a
-// forward and a backward field for the lenses there are, each holding the
+// forward and a backward field for the lenses there are, each containing the
 // lens's source, result and lacunas fields.
 func LensForm(lin cue.Value, v Version) (string, error) {
 	fwd, back, err := versionLenses(authored(lin), v)

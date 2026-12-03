@@ -31,7 +31,7 @@ type Placement struct {
 }
 
 // Compose returns the files of one CUE package, named pkg, that declares
-// each placement's file at its path: one file per placement, holding the
+// each placement's file at its path: one file per placement, containing the
 // placement's imports and its other declarations nested under the path.
 //
 // Composing lineages this way, rather than filling separately built values

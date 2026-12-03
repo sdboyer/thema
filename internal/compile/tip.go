@@ -66,9 +66,9 @@ func ReadTip(ctx *cue.Context, files []File, opts ...Option) (*Tip, error) {
 
 // CheckClean checks that the lineage in files has a clean tip: that the tip
 // equals the newest version under history/, with no lenses of its own, so
-// that the history holds everything the tip says. It returns nil for a clean
-// tip and an E1003 diagnostic for each way the tip differs otherwise. CI runs
-// it to assert that the tip was cut before merging.
+// that the history records everything the tip says. It returns nil for a
+// clean tip and an E1003 diagnostic for each way the tip differs otherwise.
+// CI runs it to assert that the tip was cut before merging.
 func CheckClean(ctx *cue.Context, files []File, opts ...Option) error {
 	o, err := resolve(opts, files)
 	if err != nil {
@@ -171,7 +171,7 @@ func readTip(ctx *cue.Context, vs []*version, f File, o options) (*version, *Tip
 func sameSchema(ctx *cue.Context, a, b *version) (bool, error) {
 	form := func(v *version) (string, error) {
 		// The canonical form is read from a lineage's schemas; a lineage of
-		// one version holds just this schema.
+		// one version has just this schema.
 		entry := &ast.StructLit{Elts: []ast.Decl{v.schemaField()}}
 		lin := ctx.BuildFile(&ast.File{Decls: append(v.importDecls(), &ast.Field{
 			Label: ast.NewIdent("schemas"),

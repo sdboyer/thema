@@ -1,5 +1,5 @@
 # Arms at a disjunctive target that do not cover every instance: where none
-# holds the field is an empty struct, an instance of no alternative.
+# applies the field is an empty struct, an instance of no alternative.
 -- source.cue --
 p: bool
 -- target.cue --

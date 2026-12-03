@@ -83,7 +83,7 @@ linters:
       # and fork.go, are linted.
       - ^internal/jsonschema/(internal/|(constraints.*|decode|doc|jsonschema|ref|util|valuemap|version.*)\.go$)
     rules:
-      # forbidigo's rules are the CLI's contract, so they hold in the files
+      # forbidigo's rules are the CLI's contract, so they apply in the files
       # of package main in cmd/thema alone: not in cmd/thema/playground, a
       # library that internal/cmd/playgroundgen imports too, which has no
       # report to return to; and not in the tests, which re-execute main

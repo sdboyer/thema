@@ -1,4 +1,4 @@
-# A list mapped element by element inside the body of another, over a list that is not in the outer item: here the same list, so the inner body reads elements of s through both items. The proof holds, but a path into s's open element no longer says which item it reads, so the lens has no program rather than a wrong one.
+# A list mapped element by element inside the body of another, over a list that is not in the outer item: here the same list, so the inner body reads elements of s through both items. The proof is valid, but a path into s's open element no longer says which item it reads, so the lens has no program rather than a wrong one.
 -- source.cue --
 s: [...{n: string}]
 -- target.cue --

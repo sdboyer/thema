@@ -30,14 +30,14 @@ import (
 // as compact JSON: an object's keys in the document's order, <, > and & not
 // escaped, and a number as CUE writes it, which may differ in form but not
 // in value from the document's (1.5E-7 for 1.5e-7). JSON writes a \ as \\, so
-// neither a key nor a value holds an interpolation, which an attribute may
-// not.
+// neither a key nor a value contains an interpolation, which an attribute
+// may not.
 //
 // Each value is decoded from its JSON as [encoding/json] decodes into an any,
-// except that a number is a [json.Number], holding the number's JSON text, so
-// that no precision is lost. Every @openapi attribute on f is read. A key that
-// is not an x- keyword, an argument without a value, a key given twice, or a
-// value that is not one JSON value is an error.
+// except that a number is a [json.Number], which keeps the number's JSON text,
+// so that no precision is lost. Every @openapi attribute on f is read. A key
+// that is not an x- keyword, an argument without a value, a key given twice,
+// or a value that is not one JSON value is an error.
 func Extensions(f *ast.Field) (map[string]any, error) {
 	var exts map[string]any
 	// The arguments are split as CUE splits them, by the attribute's own

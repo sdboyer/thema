@@ -70,8 +70,8 @@ BackwardLens: (self): {
 )
 
 // revision binds a revision of a lineage in the authoring form, named name,
-// whose history holds files, each a version's number and text, from history/
-// alone, as it is published.
+// whose history contains files, each a version's number and text, from
+// history/ alone, as it is published.
 func revision(t *testing.T, rt *thema.Runtime, name string, files map[string]string) thema.Lineage {
 	t.Helper()
 	fsys := fstest.MapFS{}

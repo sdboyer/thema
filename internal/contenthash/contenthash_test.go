@@ -90,7 +90,7 @@ func TestLensFormEdge(t *testing.T) {
 	// from and to are position, not content.
 	for _, f := range []string{minor, major} {
 		if strings.Contains(f, "from") || strings.Contains(f, "to:") {
-			t.Errorf("lens form holds from or to:\n%s", f)
+			t.Errorf("lens form contains from or to:\n%s", f)
 		}
 	}
 }
@@ -166,7 +166,7 @@ func TestLensForms(t *testing.T) {
 }
 
 // A tip under development may lack the lenses its edge needs; its lens form
-// holds the ones it has.
+// contains the ones it has.
 func TestLensFormMissing(t *testing.T) {
 	lin := compileLineage(t, `lin: {
 	schemas: {"0": {"0": {schema: {a: string}}}, "1": {"0": {schema: {b: string}}}}
@@ -259,7 +259,7 @@ func TestLensFormLacunas(t *testing.T) {
 	}
 	base := form(`lacunas: [if v0_1.c != _|_ {{sourceFields: [{path: "c", value: v0_1.c}], message: "c has no equivalent in 0.0 and was dropped", type: "DroppedField"}}]`)
 	if strings.Contains(base, "message") {
-		t.Fatalf("the lens form holds a message:\n%s", base)
+		t.Fatalf("the lens form contains a message:\n%s", base)
 	}
 	for name, c := range map[string]struct {
 		lacunas string

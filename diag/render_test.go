@@ -9,10 +9,10 @@ import (
 	"github.com/sdboyer/thema/internal/diagtest"
 )
 
-// The renderer's goldens: diag/testdata/render/<case>.txtar holds diag.json,
-// a list of diagnostics, and the files their positions point into; out/text
-// records the rendering, with the archive's files as the source. A #rel
-// directive sets RenderOptions.Rel.
+// The renderer's goldens: diag/testdata/render/<case>.txtar contains
+// diag.json, a list of diagnostics, and the files their positions point into;
+// out/text records the rendering, with the archive's files as the source. A
+// #rel directive sets RenderOptions.Rel.
 func TestRender(t *testing.T) {
 	for _, a := range diagtest.Archives(t, "testdata/render") {
 		t.Run(a.Name(), func(t *testing.T) {

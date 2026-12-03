@@ -50,9 +50,9 @@ const patternsLineage = `lin: thema.Lineage & {
 	}
 }`
 
-// Only a field with a predictable name is declared: a key a pattern
-// constraint matches is undeclared data, carried like data under ..., and a
-// lens copies it only with the struct that holds it (docs/translation.md, A4).
+// Only a field with a predictable name is declared: a key a pattern constraint
+// matches is undeclared data, carried like data under ..., and a lens copies
+// it only with the struct that contains it (docs/translation.md, A4).
 func TestTranslateCarriesPatternKeys(t *testing.T) {
 	ctx := cuecontext.New()
 	lin, err := bindString(t, NewRuntime(ctx), patternsLineage)

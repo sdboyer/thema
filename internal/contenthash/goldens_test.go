@@ -77,9 +77,9 @@ func loadModule(t *testing.T, fsys fstest.MapFS) *build.Instance {
 }
 
 // TestGoldens records the canonical forms and IDs of every version of the
-// lineages in testdata/*.txtar. Each archive holds a CUE module's files (its
+// lineages in testdata/*.txtar. Each archive contains a CUE module's files (its
 // cue.mod/module.cue is supplied), whose package p declares the lineage as lin;
-// each out/<version> section holds that version's ID, schema form and lens
+// each out/<version> section contains that version's ID, schema form and lens
 // form.
 //
 // The digests are a stored contract: an ID computed today must be computed the

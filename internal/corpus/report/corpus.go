@@ -8,7 +8,7 @@
 // suite. The package corpus defines the format, reads each case and computes
 // each cell's status from the archive alone
 // ([corpus.CellStatus]), as its test framework does, so the report and the
-// tests never disagree about a cell. A committed corpus holds only pass,
+// tests never disagree about a cell. A committed corpus has only pass,
 // known and not-applicable cells.
 package report
 

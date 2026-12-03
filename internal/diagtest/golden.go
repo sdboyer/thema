@@ -157,7 +157,7 @@ func CompareFile(t testing.TB, path, got string) {
 
 // CompareFS checks that the files of fs are what is on disk under dir, or,
 // with THEMA_UPDATE_GOLDEN set, writes them there. Files under dir that fs
-// does not hold are not checked.
+// does not contain are not checked.
 func CompareFS(t testing.TB, dir string, fs *jenny.FS) {
 	t.Helper()
 	if envvars.UpdateGoldenFiles {

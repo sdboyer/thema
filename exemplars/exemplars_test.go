@@ -69,7 +69,7 @@ func TestDefaultChangeNonDefaultBranch(t *testing.T) {
 	}
 }
 
-// The exemplars' lacunas fire exactly when their conditions hold.
+// The exemplars' lacunas fire exactly when their conditions are true.
 func TestExemplarLacunas(t *testing.T) {
 	for name, c := range map[string]struct {
 		lin      func(*thema.Runtime, ...thema.BindOption) (thema.Lineage, error)

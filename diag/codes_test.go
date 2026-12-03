@@ -517,7 +517,7 @@ var reproducers = map[string]func(t *testing.T, a *diagtest.Archive) []diag.Diag
 		return diag.Diagnostics(err)
 	},
 	// cli: run the thema command with the arguments of #args, from a directory
-	// holding the archive's files, and read its JSON diagnostics. Nothing is
+	// containing the archive's files, and read its JSON diagnostics. Nothing is
 	// on stdin. Positions beneath that directory are made relative to it.
 	"cli": func(t *testing.T, a *diagtest.Archive) []diag.Diagnostic {
 		dirs, _ := a.Directives()

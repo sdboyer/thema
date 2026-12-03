@@ -28,10 +28,10 @@ var (
 // schemaDef represents a single SchemaDef, with a backlink to its containing
 // Lineage.
 type schemaDef struct {
-	// ref holds a reference to the entire SchemaDef object.
+	// ref refers to the entire SchemaDef object.
 	ref cue.Value
 
-	// def holds a reference to SchemaDef._schema. See those docs.
+	// def refers to SchemaDef._schema. See those docs.
 	def cue.Value
 
 	// v is the version of this schema.

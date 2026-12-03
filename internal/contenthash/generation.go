@@ -18,7 +18,7 @@ const Generation = 2
 
 // CertifiedCUE is the version of cuelang.org/go that Generation's golden
 // digests were recorded against, and that go.mod requires (a lockstep test
-// holds the two together). Digests computed with any other CUE, as when a
+// checks that the two agree). Digests computed with any other CUE, as when a
 // module in the build requires a newer cuelang.org/go and minimal version
 // selection picks it, are uncertified.
 const CertifiedCUE = "v0.18.0-rc.3"

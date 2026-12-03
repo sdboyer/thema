@@ -117,7 +117,7 @@ func TestInitialTip(t *testing.T) {
 	}
 	got := rendered(t, fl)
 	if len(got) != 1 || got[authoring.TipFile] != string(want.Text) {
-		t.Errorf("generated %v, want %s holding\n%s", got, authoring.TipFile, want.Text)
+		t.Errorf("generated %v, want %s containing\n%s", got, authoring.TipFile, want.Text)
 	}
 }
 
@@ -184,7 +184,7 @@ func TestVersionIndex(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := rendered(t, fl); len(got) != 1 || got[authoring.IndexFile] != want {
-		t.Errorf("generated %v, want %s holding\n%s", got, authoring.IndexFile, want)
+		t.Errorf("generated %v, want %s containing\n%s", got, authoring.IndexFile, want)
 	}
 }
 

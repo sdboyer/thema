@@ -9,7 +9,7 @@ import (
 	"github.com/sdboyer/thema/diag"
 )
 
-// From gives every error a join holds its diagnostics, as generators that
+// From gives every error in a join its diagnostics, as generators that
 // run many inputs report their failures, though cue/errors finds only the
 // first; a join under a wrap is found too. An error that joins nothing is
 // one diagnostic, with its whole text as the detail.

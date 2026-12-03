@@ -22,7 +22,7 @@ import (
 // without a program.
 type irBuilder struct {
 	w *walker
-	// stack holds the containers nodes are emitted into: the result at the
+	// stack stores the containers nodes are emitted into: the result at the
 	// bottom, then each open branch, arm, entry or lacuna message.
 	stack   []*[]lensir.Node
 	lacunas []lensir.Lacuna
@@ -341,9 +341,9 @@ func (b *irBuilder) fieldRef(name string, rp cue.Path, value lensir.Expr) {
 }
 
 // fieldRefUnder records a field a lacuna reports only where the patterns gs
-// hold (an entry written as an if comprehension). The entry does not evaluate
-// without an input, so its path is read from the syntax, where it must be a
-// string literal.
+// are true (an entry written as an if comprehension). The entry does not
+// evaluate without an input, so its path is read from the syntax, where it
+// must be a string literal.
 func (b *irBuilder) fieldRefUnder(name string, rp cue.Path, path ast.Expr, gs []pattern, value lensir.Expr) {
 	lit, ok := path.(*ast.BasicLit)
 	if !ok || lit.Kind != token.STRING {

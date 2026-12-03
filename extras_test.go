@@ -11,7 +11,7 @@ import (
 
 // The lineage the extras tests translate across: 0.0 and 0.1 leave every
 // struct but shut open, and 1.0 closes the instance and the elements of
-// items. 0.1 declares note as _, so a note 0.0 holds as an extra is promoted
+// items. 0.1 declares note as _, so a note that is an extra in 0.0 is promoted
 // into it; 1.0 declares meta.team and the elements' rank.
 const extrasLineage = `lin: thema.Lineage & {
 	name: "extras"
@@ -54,7 +54,7 @@ const extrasLineage = `lin: thema.Lineage & {
 	}
 }`
 
-// Fields an instance holds that no lens maps are carried where the target
+// Fields an instance has that no lens maps are carried where the target
 // struct is open, promoted into a field the target declares when they are an
 // instance of it, and otherwise set aside with a lacuna; never does
 // translation fail because of them (#193).
@@ -734,7 +734,7 @@ func TestTranslateLostDefaults(t *testing.T) {
 			lacunas: []lacuna.Lacuna{dropped("o set aside: v1.0 does not declare it in the instance, which it does not leave open", ref("o", map[string]interface{}{"y": 3.0}))},
 		},
 
-		// One lacuna per struct per cause names only the fields that held
+		// One lacuna per struct per cause names only the fields that had
 		// more than their default.
 		"mixed: one default": {
 			lineage: mixed, data: `{a: "q", x: 1, w: "v"}`, want: onlyA,

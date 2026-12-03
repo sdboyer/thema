@@ -68,7 +68,7 @@ func (e Edge) less(o Edge) bool {
 	return false
 }
 
-// Programs holds the lens programs of a lineage, one per lens, by edge.
+// Programs are the lens programs of a lineage, one per lens, by edge.
 type Programs map[Edge]*Program
 
 // Sorted returns the programs ordered by edge.
@@ -85,7 +85,7 @@ func (ps Programs) Sorted() []*Program {
 // lacunas it declares.
 type Program struct {
 	Edge Edge
-	// Result holds the nodes writing the result, in the order the lens
+	// Result contains the nodes writing the result, in the order the lens
 	// declares them. A node's To is its full path within the result; the
 	// nesting (Wrap, Branch) is the lens's own.
 	Result []Node
@@ -171,7 +171,7 @@ type Node interface {
 // alternative of the source at From that the copy may carry, once the
 // patterns it is under have refined them, pairing that source alternative
 // with the target alternative the proof showed accepts it. Which alternative
-// the input holds, the backend tests itself; the patterns above the copy may
+// the input matches, the backend tests itself; the patterns above the copy may
 // already fix it. A disjunction of scalars alone needs no Alts: its values
 // carry their own identity.
 type Copy struct {
@@ -237,16 +237,16 @@ type Each struct {
 	Body   []Node
 }
 
-// Branch writes Then where When holds. The lens writes the same path in
-// another branch, or unconditionally, where When does not hold; the proof
-// has shown the branches together cover every instance and agree where they
+// Branch writes Then where When is true. The lens writes the same path in
+// another branch, or unconditionally, where When is false; the proof has
+// shown the branches together cover every instance and agree where they
 // overlap.
 type Branch struct {
 	When []Test
 	Then []Node
 }
 
-// Head writes Then to To where When holds and Else otherwise: a lens's
+// Head writes Then to To where When is true and Else otherwise: a lens's
 // [if c {x}, y][0]. Both arms write To.
 type Head struct {
 	To   Path
@@ -256,7 +256,7 @@ type Head struct {
 }
 
 // Table writes to To the entry of a lookup table selected by the input at
-// Key, a string field. Entries holds an entry for every value the field may
+// Key, a string field. Entries has an entry for every value the field may
 // take; each entry's nodes write To.
 type Table struct {
 	To      Path
@@ -386,7 +386,7 @@ type Match struct {
 	Tests []Test
 }
 
-// Cond is Then where When holds and Else otherwise: a lens's
+// Cond is Then where When is true and Else otherwise: a lens's
 // [if c {x}, y][0] in expression position (a lacuna's condition over
 // optional fields: [if p != _|_ {p > 5}, false][0]).
 type Cond struct {
@@ -406,7 +406,7 @@ func (*Cond) expr()      {}
 func (Literal) expr()    {}
 
 // A Lacuna is one the lens declares, and the translation reports where When
-// holds.
+// is true.
 type Lacuna struct {
 	// When is the condition: nil where the lacuna always applies, otherwise a
 	// Match of the patterns tested, a guard expression, or a Bool literal.

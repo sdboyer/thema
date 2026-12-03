@@ -41,7 +41,7 @@ import (
 	"github.com/sdboyer/thema/internal/util"
 )
 
-// Session holds one CUE runtime and the lineages it has bound. It is safe
+// Session keeps one CUE runtime and the lineages it has bound. It is safe
 // for concurrent use; operations run one at a time.
 type Session struct {
 	mu    sync.Mutex
@@ -67,7 +67,7 @@ func New() (s *Session, err error) {
 	}, nil
 }
 
-// cacheSize bounds the lineages a session keeps bound. Each holds CUE values
+// cacheSize bounds the lineages a session keeps bound. Each stores CUE values
 // in the session's context, which never shrinks, so a long session that binds
 // many distinct lineages grows regardless; the bound keeps an editing session,
 // which rebinds the same few lineages, from growing with every keystroke.
@@ -78,7 +78,7 @@ type op func(s *Session, req json.RawMessage) any
 
 // operations is the table a session answers [Session.Call] from, by name.
 // Each session builds its own: the init operation lists the operations, so
-// a package variable holding the table would be an initialization cycle.
+// the table in a package variable would be an initialization cycle.
 func operations() map[string]op {
 	return map[string]op{
 		"init":         noRequest(func(s *Session) any { return s.Init() }),

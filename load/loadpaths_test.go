@@ -52,21 +52,21 @@ import (
 // reports in a file only some paths load, the line of package ship that
 // embeds thema.Lineage, is not compared at all; see #217.
 //
-// Each archive holds a lineage in the authoring form, as ship/<version>.thema
+// Each archive has a lineage in the authoring form, as ship/<version>.thema
 // files, or in the normal form, as normal.cue; the authoring form is compiled,
 // and the normal form's text is what the other paths load. Any other file is
 // another package of the lineage's module (common/common.cue), for a lineage
 // that imports one; only the paths that load a module can load it. out/verdict
 // records the result every path gave; regenerate it with THEMA_UPDATE_GOLDEN=1.
 //
-// An archive may also hold narrowing.cue: a struct that narrows the lineage's
+// An archive may also have narrowing.cue: a struct that narrows the lineage's
 // joinSchema where package fleet uses it (lin: ship & {joinSchema: ...}),
 // with the imports it needs. A narrowed use is a lineage of its own, so such
 // an archive is loaded only along the narrowed paths, which apply the
 // narrowing at the use in each way it can be applied, and they must agree
 // with one another (docs/invariants.md, References).
 //
-// An archive whose comment says #ids: refused holds a lineage that every
+// An archive whose comment says #ids: refused contains a lineage that every
 // path refuses for what makes its IDs depend on how it was loaded, such as a
 // hidden field in a schema (E0151, #250). The refusal is what must agree; the
 // IDs, which a refused lineage never reports, are neither compared nor
@@ -126,7 +126,7 @@ func TestLoadPaths(t *testing.T) {
 }
 
 // The module and package the lineage is declared in, as an author's module
-// would hold them, and the file that holds it.
+// would contain them, and the file that contains it.
 const (
 	lpModule  = "example.com/fleet"
 	lpPackage = "ship"
@@ -141,16 +141,16 @@ const (
 // lpFixture is one archive's lineage, in the forms a loading path starts from.
 type lpFixture struct {
 	// compiled is the authoring form compiled to the normal form, if the
-	// archive holds the authoring form.
+	// archive contains the authoring form.
 	compiled *authoring.Compiled
 	// compiledAt is the authoring form compiled with its files positioned
 	// under lpAt (authoring.At).
 	compiledAt *authoring.Compiled
-	// text is the normal form's text, as the file of package ship that holds
-	// it: what an author's module holds when the lineage is written, or
-	// generated, in the normal form.
+	// text is the normal form's text, as the file of package ship that
+	// contains it: what an author's module contains when the lineage is
+	// written, or generated, in the normal form.
 	text string
-	// module holds the module's other files, by path from its root.
+	// module stores the module's other files, by path from its root.
 	module map[string]string
 	// narrowing is the expression that narrows the lineage at its use, and
 	// narrowingImports the packages it imports, if the archive narrows it.
@@ -189,7 +189,7 @@ func readLPFixture(t *testing.T, a *diagtest.Archive) lpFixture {
 		}
 	}
 	if fx.text == "" {
-		t.Fatal("the archive holds no lineage: neither ship/*.thema nor normal.cue")
+		t.Fatal("the archive contains no lineage: neither ship/*.thema nor normal.cue")
 	}
 	return fx
 }
@@ -220,7 +220,7 @@ func readNarrowing(t *testing.T, data []byte) (string, []string) {
 			}
 			expr = d.Expr
 		default:
-			t.Fatalf("narrowing.cue declares %T; it holds imports and one expression", d)
+			t.Fatalf("narrowing.cue declares %T; it contains imports and one expression", d)
 		}
 	}
 	if expr == nil {
@@ -245,11 +245,11 @@ type loadPath struct {
 	// text says the path loads the normal form's text, so that its positions
 	// are comparable with every other such path's.
 	text bool
-	// module says the path loads the lineage from a module, which can hold
-	// the other packages a lineage imports.
+	// module says the path loads the lineage from a module, which can
+	// contain the other packages a lineage imports.
 	module bool
 	// narrowed says the path narrows the lineage where package fleet uses
-	// it, and loads only archives that hold a narrowing.
+	// it, and loads only archives that contain a narrowing.
 	narrowed bool
 	// load returns the lineage value to bind.
 	load func(t *testing.T, ctx *cue.Context, fx lpFixture) (cue.Value, cue.Path)
@@ -400,7 +400,7 @@ var loadPaths = []loadPath{
 		},
 	},
 	{
-		// Narrowed through a field of package fleet that holds the narrowing.
+		// Narrowed through a field of package fleet that contains the narrowing.
 		name: "narrowed-field", narrowed: true, module: true,
 		load: func(t *testing.T, ctx *cue.Context, fx lpFixture) (cue.Value, cue.Path) {
 			return narrowedLoad(t, ctx, fx, nil, "_narrow:  %s\nflagship: ship & _narrow")
@@ -430,7 +430,7 @@ var loadPaths = []loadPath{
 	},
 	{
 		// Narrowed by a definition of package fleet, as a framework narrows
-		// the lineages its declarations hold.
+		// the lineages in its declarations.
 		name: "narrowed-definition", narrowed: true, module: true,
 		load: func(t *testing.T, ctx *cue.Context, fx lpFixture) (cue.Value, cue.Path) {
 			return narrowedLoad(t, ctx, fx, nil, "#Op: headers: thema.Lineage & %s\nop: #Op & {headers: ship}\nflagship: op.headers", "github.com/sdboyer/thema")

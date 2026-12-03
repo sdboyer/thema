@@ -1,4 +1,4 @@
-# under an author's ..., a field may already hold any value: declaring it with a type narrows 0.0, so it's breaking (#47 is about the error's wording)
+# under an author's ..., a field may already have any value: declaring it with a type narrows 0.0, so it's breaking (#47 is about the error's wording)
 -- in.cue --
 import (
 	"github.com/sdboyer/thema"

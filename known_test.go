@@ -111,7 +111,7 @@ func caseFiles(t *testing.T, f string, ar *txtar.Archive) (src, expect string, e
 }
 
 // checkExpectations runs each expectation in expect against the lineage in src,
-// returning a description of each one that isn't met. extra holds other .cue
+// returning a description of each one that isn't met. extra contains other .cue
 // files of the module, by path relative to its root.
 func checkExpectations(t *testing.T, src, expect string, extra map[string]string) (unmet []string) {
 	t.Helper()

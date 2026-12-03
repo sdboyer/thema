@@ -13,7 +13,7 @@ import (
 	"github.com/sdboyer/thema/lacuna"
 )
 
-// This file holds the part of translation that decides what becomes of the
+// This file contains the part of translation that decides what becomes of the
 // fields no lens maps (#193; the rules are docs/invariants.md, "Fields no lens
 // maps"). Around each step, translation takes from the instance:
 //
@@ -21,7 +21,7 @@ import (
 //     struct's ... admitted, or a pattern constraint matched (only a field
 //     with a predictable name is declared: docs/translation.md, A4);
 //   - for a step with a lens, the fields its schema declares that the lens
-//     leaves alone: it refers to neither them nor anything that holds them,
+//     leaves alone: it refers to neither them nor anything that contains them,
 //     anywhere (a mapping, a condition, a struct or arm it does not write for
 //     this instance), and no lacuna it lists names them. A value the lens
 //     refers to has an effect on the target, so it is the lens's.
@@ -29,7 +29,7 @@ import (
 // The lens runs on the instance without the extras an open struct's ...
 // admitted, since a lens reads and writes only declared fields. The keys a
 // pattern constraint matched stay, as part of the value of the named field
-// that holds them, which a lens may copy whole; bind refuses a lens that
+// that contains them, which a lens may copy whole; bind refuses a lens that
 // reads or writes one of them by name. Then:
 //
 //   - An extra follows its struct: where the lens takes the contents of a
@@ -133,12 +133,12 @@ func (l *stepLens) wrote(p cue.Path) bool {
 type readFate int
 
 const (
-	// unread: nothing refers to or names the value, anything holding it, or
+	// unread: nothing refers to or names the value, anything containing it, or
 	// anything beneath it.
 	unread readFate = iota
 	// readBeneath: whether the value is carried is decided beneath it.
 	readBeneath
-	// readCarried: the lens refers to the value or something holding it, or
+	// readCarried: the lens refers to the value or something containing it, or
 	// a lacuna it lists names one of them. Wherever the reference is, the
 	// value has an effect on the target.
 	readCarried
@@ -178,7 +178,7 @@ func (l *stepLens) read(p cue.Path) readFate {
 }
 
 // targets returns the paths in the step's result the extra at p goes to: the
-// paths of the copies of the deepest struct holding it that the lens copies
+// paths of the copies of the deepest struct containing it that the lens copies
 // whole, or, where the lens copies none, p itself.
 func (l *stepLens) targets(p cue.Path) []cue.Path {
 	if l == nil {
@@ -209,11 +209,11 @@ func (l *stepLens) targets(p cue.Path) []cue.Path {
 // an open struct's ... nor a pattern constraint declaring anything.
 //
 // A key a pattern constraint matches (cuetil.PatternKey) stays in the data the
-// lens runs on, as part of the value of the named field that holds it: a lens
-// that copies the field whole copies its keys with it (docs/translation.md,
-// A4), and the instance stays one that its schema's other constraints, such as
-// struct.MinFields, accept. A lens never addresses such a key itself; bind
-// refuses one that does.
+// lens runs on, as part of the value of the named field that contains it: a
+// lens that copies the field whole copies its keys with it
+// (docs/translation.md, A4), and the instance stays one that its schema's
+// other constraints, such as struct.MinFields, accept. A lens never addresses
+// such a key itself; bind refuses one that does.
 func takeExtras(ctx *cue.Context, data, sch cue.Value) (cue.Value, []taken, error) {
 	paths := cuetil.UndeclaredFields(ctx, data, sch)
 	if len(paths) == 0 {
@@ -238,17 +238,16 @@ func takeExtras(ctx *cue.Context, data, sch cue.Value) (cue.Value, []taken, erro
 	return ctx.BuildExpr(x), out, nil
 }
 
-// takeFields returns, in the order data holds them, extras (data's fields
-// from does not declare, as takeExtras found them) and, for a step with a
-// lens, the fields of data that from declares and the lens leaves alone:
-// those to does not declare and result, the step's result, does not have
-// (takenUnmapped), those to declares and the lens did not write
-// (takenUnwritten), and those to declares and the lens wrote its own value
-// for (takenOverwritten). List elements are taken as fields are. A field the
-// lens refers to is the lens's. A field holding one the lens refers to, or a
-// struct or list both schemas declare and the lens wrote one of, is descended
-// into. A field the step's result holds unchanged at its own path is not
-// lost.
+// takeFields returns, in data's order, extras (data's fields from does not
+// declare, as takeExtras found them) and, for a step with a lens, the fields
+// of data that from declares and the lens leaves alone: those to does not
+// declare and result, the step's result, does not have (takenUnmapped), those
+// to declares and the lens did not write (takenUnwritten), and those to
+// declares and the lens wrote its own value for (takenOverwritten). List
+// elements are taken as fields are. A field the lens refers to is the lens's.
+// A field containing one the lens refers to, or a struct or list both schemas
+// declare and the lens wrote one of, is descended into. A field the step's
+// result has unchanged at its own path is not lost.
 func takeFields(ctx *cue.Context, data cue.Value, extras []taken, lens *stepLens, result, from, to cue.Value) []taken {
 	if lens == nil {
 		return extras
@@ -409,7 +408,7 @@ func carry(ctx *cue.Context, result cue.Value, lens *stepLens, from cue.Value, t
 			declared := cuetil.DeclaresPath(ctx, to.def, dest)
 			if lens.wrote(dest) {
 				// The lens's value stands, whether the target declares the
-				// field or the lens copied it with the struct holding it, as
+				// field or the lens copied it with the struct containing it, as
 				// it copies the keys under a pattern constraint. Nothing is
 				// lost if it is the same.
 				if result.LookupPath(dest).Equals(f.value) {
@@ -558,7 +557,7 @@ func fillsAt(ctx *cue.Context, v, sch cue.Value, p cue.Path) bool {
 // fills reports whether v is what sch, declared with sel, fills by itself: a
 // struct each of whose fields fills, an empty list, or the default (or
 // constant) of a regular field. An optional, required or pattern field fills
-// nothing, so a value it holds is more than its fill.
+// nothing, so a value it has is more than its fill.
 func fills(ctx *cue.Context, v, sch cue.Value, sel cue.Selector) bool {
 	switch v.IncompleteKind() {
 	case cue.ListKind:

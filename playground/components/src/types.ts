@@ -514,7 +514,7 @@ name fields its schemas declare, live with the callers that have CUE.
 */
 
 /**
- * TranslationLacunas holds the lacunas emitted by a translation, step by step.
+ * TranslationLacunas has the lacunas emitted by a translation, step by step.
  * A translation between non-adjacent schemas passes through each intermediate
  * schema. Each step's lacunas are expressed in that step's terms: field paths
  * refer to the step's source and target schemas, and are not re-mapped through

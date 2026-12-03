@@ -19,7 +19,7 @@ package openapi
 
 // Extract is forked from cuelang.org/go/encoding/openapi.Extract at
 // cuelang.org/go v0.18.0-rc.3, to decode through internal/jsonschema, which
-// keeps a property's x- keywords. Its Config is ExtractConfig, holding the
+// keeps a property's x- keywords. Its Config is ExtractConfig, with the
 // fields of upstream's Config that Extract reads, and may be nil.
 
 import (

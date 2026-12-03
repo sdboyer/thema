@@ -13,8 +13,9 @@ import (
 // An empty nested body the author writes for a struct the source lacks is
 // walked for what the struct requires, so that a missing field is reported
 // inside it, but it writes nothing: the normal form is what it would be
-// without the body, and decompiling and recompiling it gives it back. A round
-// trip fixture cannot hold this input, since decompiling omits the empty body.
+// without the body, and decompiling and recompiling it gives it back. A
+// round trip fixture cannot contain this input, since decompiling omits the
+// empty body.
 func TestEmptyBodyWritesNothing(t *testing.T) {
 	files := []File{
 		{Path: history00, Text: []byte("Schema: {\n\tid: string\n}\n")},

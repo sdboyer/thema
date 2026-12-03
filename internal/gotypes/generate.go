@@ -74,7 +74,7 @@ type Config struct {
 	// PackageName is the name of the generated Go package. It is required.
 	PackageName string
 	// Header is written verbatim before the package clause. It should end in a
-	// newline, and typically holds a "Code generated" comment.
+	// newline, and typically contains a "Code generated" comment.
 	Header string
 }
 
@@ -163,7 +163,7 @@ func Generate(cfg Config, roots ...Root) ([]byte, error) {
 	return formatted, nil
 }
 
-// generator holds the state for generating one Go file.
+// generator keeps the state for generating one Go file.
 type generator struct {
 	// defs records the named types to emit, in the order they were begun.
 	defs []*generatedDef
@@ -188,7 +188,7 @@ type generator struct {
 	def *generatedDef
 }
 
-// generatedDef holds information about a named Go type.
+// generatedDef keeps information about a named Go type.
 type generatedDef struct {
 	name string
 

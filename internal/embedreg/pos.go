@@ -28,7 +28,7 @@ func IsKernel(p token.Pos) bool {
 
 // AuthorPos returns the position of the first conjunct of v that is not in
 // thema's own CUE, or v's position if there is none: where the author wrote
-// what v holds, for an error about it.
+// what v contains, for an error about it.
 func AuthorPos(v cue.Value) token.Pos {
 	if !v.Exists() {
 		return token.NoPos

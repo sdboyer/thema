@@ -43,7 +43,7 @@ func (s *Session) GetExample(req GetExampleRequest) GetExampleResponse {
 	}
 	b := s.lineage(resp.Lineage)
 	if b.err != nil {
-		// The example is declared to bind; a test holds it to that.
+		// The example is declared to bind; a test checks that it does.
 		return resp
 	}
 	resp.Data = schemaExamples(b.lin)

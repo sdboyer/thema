@@ -200,7 +200,7 @@ func (inst *TypedInstance[T]) ValueP() T {
 // or 0.0), is nontrivial and relies on explicitly defined lenses, which
 // introduce room for lacunas and author judgment.
 //
-// Fields an instance holds that its schema does not declare, under an open
+// Fields an instance has that its schema does not declare, under an open
 // struct (...) or matched by a pattern constraint, are not a lens's to
 // translate, nor are the fields the source schema declares that a step's lens
 // leaves alone. Around each step, translation carries them: each follows its
@@ -274,7 +274,7 @@ func (i *Instance) Translate(to SyntacticVersion, opts ...TranslateOption) (*Ins
 
 	// Ensure the result is a valid instance of the target schema. The kernel
 	// closes each step's result against its target, and carrying places only
-	// what keeps it an instance, so this holds whenever the steps evaluated;
+	// what keeps it an instance, so this is true whenever the steps evaluated;
 	// the diagnostics are about the result as data.
 	inst, err := newsch.Validate(data)
 	if err != nil {
@@ -361,8 +361,8 @@ func (i *Instance) stepLens(out cue.Value, from, to SyntacticVersion) (*stepLens
 }
 
 // kernelStep runs the kernel's Translate on data, an instance of from, to the
-// version to, and returns its result, checked to be concrete and to hold only
-// what each lens may write, and the kernel's output.
+// version to, and returns its result, checked to be concrete and to contain
+// only what each lens may write, and the kernel's output.
 func (i *Instance) kernelStep(data cue.Value, from, to SyntacticVersion) (cue.Value, cue.Value, error) {
 	out, err := cueArgs{
 		"inst": data,

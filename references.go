@@ -106,7 +106,7 @@ type refOwner struct {
 	// takes is the name of the field a lens binds the instance it takes to
 	// (cuetil.LensParam), for the lens rule's wording.
 	takes string
-	// narrowing holds, for the joinSchema, its declarations in conjuncts that
+	// narrowing stores, for the joinSchema, its declarations in conjuncts that
 	// narrow the lineage from outside its text (narrowings). A reference out
 	// of the lineage is admitted in them; one into it is classified as
 	// anywhere else.
@@ -117,7 +117,7 @@ type refOwner struct {
 type refFinding struct {
 	rule refRule
 	// field is the path of labels, within the owner, of the field whose value
-	// holds the reference, as far as it can be located: labels built by
+	// contains the reference, as far as it can be located: labels built by
 	// comprehensions or interpolation have no field. A reference reached
 	// through a let is located at the field using the let.
 	field []string
@@ -244,7 +244,7 @@ type refWalker struct {
 // its position, the field's: an owner with several declarations is their
 // conjunction, one conjunct each, and an owner with one is that declaration's
 // value, whose own conjuncts are expressions within it. The owner is walked
-// as the lineage holds it, not split from the lineage's conjuncts, so that
+// as it is in the lineage, not split from the lineage's conjuncts, so that
 // every reference resolves as it does in the lineage: a conjunct split from a
 // lineage that is a root no longer resolves in that root.
 func (w *refWalker) walkOwner() {
@@ -383,7 +383,7 @@ func (w *refWalker) walkContents(v cue.Value, depth int) {
 
 // resolved is what a reference denotes: a path in a root. The root is a
 // root the lineage is declared in, a package, or unknown: a value reached by
-// dereferencing a struct the evaluator holds (the base of an embedded
+// dereferencing a struct the evaluator keeps (the base of an embedded
 // reference), which encloses the reference and so lies in the root it is
 // evaluated in.
 type resolved struct {
@@ -644,7 +644,7 @@ func fieldByName(v cue.Value, name string) cue.Value {
 	return cue.Value{}
 }
 
-// refPos positions a finding at the author's line: the field holding the
+// refPos positions a finding at the author's line: the field containing the
 // reference where it exists in the value, else the nearest enclosing field
 // that does (a field built by a pending comprehension exists only once data
 // arrives), else the owner.

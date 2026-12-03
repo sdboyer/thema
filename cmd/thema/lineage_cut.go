@@ -73,7 +73,7 @@ func (cc *cutCommand) run(cmd *cobra.Command, _ []string) error {
 	}
 	// The frozen version is written before the tip is reset, each on its
 	// own: a tip reset while its version failed to freeze would lose the
-	// lenses and notes the tip held.
+	// tip's lenses and notes.
 	for _, j := range []jenny.Jenny[*authoring.Cut]{authoring.FrozenVersion, authoring.CleanTip} {
 		fs, err := j.GenerateFS(cut)
 		if err != nil {

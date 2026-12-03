@@ -90,7 +90,7 @@ type Development struct {
 	// Tip describes the tip: the version it cuts as, and whether it is clean.
 	Tip authoring.Tip
 	// Pending is nil when the edge into the tip has every lens it needs.
-	// Otherwise it holds an E1001 warning for each lens the tip does not
+	// Otherwise it contains an E1001 warning for each lens the tip does not
 	// write and derivation cannot produce; translating across one fails with
 	// E1002. Each unwraps to thema/errors.ErrProvisional.
 	Pending error
