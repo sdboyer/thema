@@ -7,7 +7,7 @@ import (
 	"struct"
 )
 
-// Lineage is the top-level container in thema, holding the complete
+// Lineage is the top-level container in thema, containing the complete
 // evolutionary history of a particular kind of object: every schema that has
 // ever existed for that object, and the lenses that allow translating between
 // those schema versions.
@@ -50,8 +50,8 @@ Lineage: {
 	let versionKey = "^(0|[1-9][0-9]*)$"
 	let edgeKey = "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)->(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
 
-	// schemas holds every schema in the lineage, keyed by major version, then by
-	// minor version: schemas["1"]["0"] is the schema for version 1.0. Keys are
+	// schemas contains every schema in the lineage, keyed by major version, then
+	// by minor version: schemas["1"]["0"] is the schema for version 1.0. Keys are
 	// non-negative decimal integers, without leading zeros.
 	//
 	// Each schema is a SchemaDef, injected with the joinSchema for this lineage.
@@ -118,7 +118,7 @@ Lineage: {
 	// matched, and remain free for lineage authors' own helpers.
 	[!~"^(name|joinSchema|schemas|lenses)$"]~(K,_): error("\(K) is not a field of a lineage; a lineage has only name, joinSchema, schemas and lenses")
 
-	// _counts holds the number of minor versions in each major version: the index
+	// _counts lists the number of minor versions in each major version: the index
 	// is the major version, the value its number of minors.
 	_counts: [for M in list.Range(0, len(schemas), 1) {len(schemas["\(M)"])}]
 
@@ -126,8 +126,8 @@ Lineage: {
 	// are contiguous, so it is built by counting through the keys rather than by
 	// sorting them; a skipped version is a missing key.
 	//
-	// It holds versions, not schemas: operations look each schema up by its key.
-	// Translate closes each step's result against its target schema; closed
+	// It contains versions, not schemas: operations look each schema up by its
+	// key. Translate closes each step's result against its target schema; closed
 	// against the same schema taken from a list built by comprehension, a result
 	// for a schema that is a disjunction with a default re-evaluates in Go to the
 	// unclosed default (testdata/cases/shape-schema-default-disj).
