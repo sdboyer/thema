@@ -51,7 +51,7 @@ func (ml *maybeLineage) bindContext() diag.Context {
 		Vocabulary: ml.vocab(),
 		// Errors from the lineage unified with thema.Lineage carry the path
 		// of the unified value: the kernel's root (Lineage) where thema
-		// unified it in Go, or wherever the author's root holds the lineage
+		// unified it in Go, or wherever the author's root contains the lineage
 		// where the author unified it (lin, or flagship where a package
 		// re-exports it). The author's paths start below it.
 		PathPrefix: pathSegments(ml.uni.Path()),
@@ -227,7 +227,7 @@ func (ml *maybeLineage) compatDiag(f compat.Finding, prev, curr *schemaDef) *dia
 	}
 	b.Notef(token.NoPos, "%s is a minor version, so it must accept all data %s accepts", ml.term(schema), ml.term(prior))
 	if f.ViaResidual {
-		b.Notef(token.NoPos, "%s does not declare %s by name, but accepts it through ... or a pattern, so an instance may already hold any value there", ml.term(prior), f.Claimed)
+		b.Notef(token.NoPos, "%s does not declare %s by name, but accepts it through ... or a pattern, so an instance may already have any value there", ml.term(prior), f.Claimed)
 		// The declaration is the claimed field's, written by its own key: at
 		// the primary, or above it when the finding is beneath the field.
 		sels := f.Claimed.Selectors()
@@ -248,7 +248,7 @@ func (ml *maybeLineage) compatDiag(f compat.Finding, prev, curr *schemaDef) *dia
 // that sch (called term) does not declare, those paths that are, or lie
 // beneath, a key that only a pattern constraint matches (cuetil.PatternKey).
 // Only a field with a predictable name is declared (docs/translation.md, A4):
-// a lens writes such a key only by copying the struct that holds it whole,
+// a lens writes such a key only by copying the struct that contains it whole,
 // and names it nowhere. It reports whether any path was such a key.
 func patternKeys(b *diag.B, ctx *cue.Context, sch cue.Value, term, verb string, paths []string) bool {
 	var keys []string
@@ -447,7 +447,7 @@ var refCodes = map[refRule]diag.Code{
 	refUnresolved:     diag.E0146,
 }
 
-// refDiag describes a reference that breaks a rule, at the field holding it.
+// refDiag describes a reference that breaks a rule, at the field containing it.
 func (ml *maybeLineage) refDiag(o refOwner, f refFinding) error {
 	code, ok := refCodes[f.rule]
 	if !ok {

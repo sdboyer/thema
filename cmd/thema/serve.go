@@ -37,10 +37,10 @@ matches this CLI's.
 
 --examples offers the lineages in a directory as examples beside thema's own,
 served as /examples.json, which the playground registers when it starts. The
-directory is read once, at start-up. Every directory beneath it that holds
+directory is read once, at start-up. Every directory beneath it that contains
 version files, a tip.thema or a history/ of frozen versions, is a lineage in
 the authoring form. The playground shows its tip as the one file to edit, and
-its history read-only. It is an example when it also holds an example.cue,
+its history read-only. It is an example when it also contains an example.cue,
 which describes it:
 
     category: "Pets"            // required: the group it is listed in

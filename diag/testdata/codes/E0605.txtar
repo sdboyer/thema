@@ -22,7 +22,7 @@ schemas: {
       "severity": "error",
       "headline": "there is no value at nothere in lineage.cue",
       "help": [
-        "-p names a field of the package that holds the lineage"
+        "-p names a field of the package that contains the lineage"
       ]
     }
   ],
@@ -35,4 +35,4 @@ schemas: {
 -- out/text --
 error[E0605]: there is no value at nothere in lineage.cue
   |
-  = help: -p names a field of the package that holds the lineage
+  = help: -p names a field of the package that contains the lineage

@@ -30,11 +30,11 @@ const ExampleFile = "example.cue"
 // for the register-examples operation, so that a host can offer a directory
 // of lineages without writing their records by hand.
 //
-// Every directory beneath root, or root itself, that holds a version file, as
-// its tip or under its history/, is a lineage in the authoring form, and is
-// one example when it holds an [ExampleFile] too; nothing beneath it is
+// Every directory beneath root, or root itself, that contains a version file,
+// as its tip or under its history/, is a lineage in the authoring form, and is
+// one example when it contains an [ExampleFile] too; nothing beneath it is
 // another. A lineage without one is not an example, so a tree of lineages
-// can hold some that are not offered; when none is an example, the error
+// can contain some that are not offered; when none is an example, the error
 // lists them. An example's ID is its directory's path relative to root, or
 // root's name when root is the lineage. Whether it binds is found by binding
 // it, and its data documents are its schemas' examples.
@@ -50,10 +50,10 @@ func WalkExamples(fsys fs.FS, root string) (RegisterExamplesRequest, error) {
 		if !errors.Is(err, fs.ErrNotExist) {
 			b.Headlinef("%s cannot be read", root).Detail(diag.OSReason(err))
 		}
-		return req, b.Help("give the directory that holds the examples' lineages").Err()
+		return req, b.Help("give the directory that contains the examples' lineages").Err()
 	case !info.IsDir():
 		return req, diag.New(diag.E0622).Headlinef("%s is not a directory", root).
-			Help("give the directory that holds the examples' lineages").Err()
+			Help("give the directory that contains the examples' lineages").Err()
 	}
 	s, err := New()
 	if err != nil {
@@ -67,7 +67,7 @@ func WalkExamples(fsys fs.FS, root string) (RegisterExamplesRequest, error) {
 			errs = cerrors.Append(errs, cerrors.Promote(diag.New(diag.E0601).Headlinef("%s cannot be read", dir).Detail(diag.OSReason(err)).Err(), ""))
 			return nil
 		}
-		if !d.IsDir() || !holdsVersionFile(fsys, dir) {
+		if !d.IsDir() || !hasVersionFile(fsys, dir) {
 			return nil
 		}
 		h, found, err := s.walkExample(fsys, root, dir)
@@ -88,18 +88,18 @@ func WalkExamples(fsys fs.FS, root string) (RegisterExamplesRequest, error) {
 		return RegisterExamplesRequest{Examples: []HostExample{}}, errs
 	}
 	if len(req.Examples) == 0 {
-		b := diag.New(diag.E0622).Headlinef("%s holds no example", root)
+		b := diag.New(diag.E0622).Headlinef("%s contains no example", root)
 		for _, dir := range bare {
-			b.Notef(token.NoPos, "%s holds a lineage but no %s", dir, ExampleFile)
+			b.Notef(token.NoPos, "%s contains a lineage but no %s", dir, ExampleFile)
 		}
 		return req, b.Helpf("an example is a lineage's directory of version files with an %s beside them", ExampleFile).Err()
 	}
 	return req, nil
 }
 
-// holdsVersionFile says whether dir holds a version file of its own: its tip,
+// hasVersionFile says whether dir has a version file of its own: its tip,
 // at its top, or a frozen version under its history/.
-func holdsVersionFile(fsys fs.FS, dir string) bool {
+func hasVersionFile(fsys fs.FS, dir string) bool {
 	for _, d := range []string{dir, path.Join(dir, authoring.HistoryDir)} {
 		ents, err := fs.ReadDir(fsys, d)
 		if err != nil {

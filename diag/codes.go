@@ -39,7 +39,7 @@ type CodeInfo struct {
 // Scope is whether a code's condition compares versions or reads one alone.
 // A code compares versions when it judges a version or a lens by another
 // version: a schema by its predecessor's, a lens by the versions at its ends,
-// the tip by its parent, a lineage by what it was published as. That holds
+// the tip by its parent, a lineage by what it was published as. That applies
 // even when only version numbers decide it, as for a lens labeled with a
 // version that is not its parent, or an edge with no lens. A code reads one
 // alone when one version's files, the data or the CLI's inputs decide it, and
@@ -154,7 +154,7 @@ var Codes = []CodeInfo{
 	{Code: E0308, Severity: SeverityError, Scope: ScopeVersions, Title: "translating an instance, a lens failed", Sentinels: []error{terrors.ErrInvalidLens}, Internal: "every lens is proven total at bind, which rules out a result the target schema rejects for any instance (E0360, E0366, E0367)"},
 	{Code: E0310, Severity: SeverityError, Scope: ScopeOne, Title: "a lens does not declare the instance it takes", Sentinels: []error{terrors.ErrInvalidLens}},
 	{Code: E0311, Severity: SeverityError, Scope: ScopeOne, Title: "a lens does not declare the instance it returns", Sentinels: []error{terrors.ErrInvalidLens}},
-	{Code: E0330, Severity: SeverityError, Scope: ScopeOne, Title: "a lens body holds something that is not a mapping", Sentinels: []error{terrors.ErrInvalidLens}},
+	{Code: E0330, Severity: SeverityError, Scope: ScopeOne, Title: "a lens body contains something that is not a mapping", Sentinels: []error{terrors.ErrInvalidLens}},
 	{Code: E0331, Severity: SeverityError, Scope: ScopeOne, Title: "a mapping's key is not a plain field name", Sentinels: []error{terrors.ErrInvalidLens}},
 	{Code: E0332, Severity: SeverityError, Scope: ScopeOne, Title: "a mapping has an attribute", Sentinels: []error{terrors.ErrInvalidLens}},
 	{Code: E0333, Severity: SeverityError, Scope: ScopeOne, Title: "a lens body or its lacunas declare a hidden field or a definition", Sentinels: []error{terrors.ErrInvalidLens}},
@@ -236,7 +236,7 @@ var Codes = []CodeInfo{
 	{Code: E0508, Severity: SeverityError, Scope: ScopeOne, Title: "the data is an instance of no schema in the lineage", Sentinels: []error{terrors.ErrInvalidData}, Positionless: true},
 	{Code: E0601, Severity: SeverityError, Scope: ScopeOne, Title: "the lineage path does not exist or cannot be read", Positionless: true},
 	{Code: E0602, Severity: SeverityError, Scope: ScopeOne, Title: "no CUE package was found at the lineage path", Positionless: true},
-	{Code: E0603, Severity: SeverityError, Scope: ScopeOne, Title: "the lineage path holds lineages in several CUE packages", Positionless: true},
+	{Code: E0603, Severity: SeverityError, Scope: ScopeOne, Title: "the lineage path contains lineages in several CUE packages", Positionless: true},
 	{Code: E0604, Severity: SeverityError, Scope: ScopeOne, Title: "the CUE path given for the lineage is not a path", Positionless: true},
 	{Code: E0605, Severity: SeverityError, Scope: ScopeOne, Title: "there is no value at the CUE path given for the lineage", Positionless: true},
 	{Code: E0606, Severity: SeverityError, Scope: ScopeOne, Title: "a cue.mod/module.cue above the lineage is not valid", Positionless: true},
@@ -252,14 +252,14 @@ var Codes = []CodeInfo{
 	{Code: E0618, Severity: SeverityError, Scope: ScopeOne, Title: "the server cannot listen on the address", Positionless: true},
 	{Code: E0620, Severity: SeverityError, Scope: ScopeOne, Title: "a flag or argument is not valid", Positionless: true},
 	{Code: E0621, Severity: SeverityError, Scope: ScopeOne, Title: "an example's example.cue is not valid", Positionless: true},
-	{Code: E0622, Severity: SeverityError, Scope: ScopeOne, Title: "the examples directory holds no example", Positionless: true},
-	{Code: E0623, Severity: SeverityError, Scope: ScopeOne, Title: "the directory for a new lineage already holds version files", Positionless: true},
+	{Code: E0622, Severity: SeverityError, Scope: ScopeOne, Title: "the examples directory contains no example", Positionless: true},
+	{Code: E0623, Severity: SeverityError, Scope: ScopeOne, Title: "the directory for a new lineage already contains version files", Positionless: true},
 	{Code: E0624, Severity: SeverityError, Scope: ScopeOne, Title: "the document is not of an OpenAPI version thema converts", Positionless: true},
 	{Code: E0625, Severity: SeverityError, Scope: ScopeOne, Title: "the directory to position a lineage's files under is not a valid path", Positionless: true},
 	{Code: E0626, Severity: SeverityError, Scope: ScopeOne, Title: "the lineage bound on the development path is not the one that was compiled", Positionless: true},
 	{Code: E0627, Severity: SeverityError, Scope: ScopeOne, Title: "the placements given to Compose cannot be written as one package", Positionless: true},
 	{Code: E0628, Severity: SeverityError, Scope: ScopeOne, Title: "a generated file on disk is not what would be generated", Positionless: true},
-	{Code: E0629, Severity: SeverityError, Scope: ScopeOne, Title: "the lineage's directory holds .thema files under history/, and its history is read from another", Positionless: true},
+	{Code: E0629, Severity: SeverityError, Scope: ScopeOne, Title: "the lineage's directory contains .thema files under history/, and its history is read from another", Positionless: true},
 	{Code: E0701, Severity: SeverityError, Scope: ScopeOne, Title: "generating code from the schema failed", Positionless: true},
 	{Code: E0801, Severity: SeverityError, Scope: ScopeOne, Title: "the playground request is malformed", Positionless: true},
 	{Code: E0802, Severity: SeverityError, Scope: ScopeOne, Title: "the playground request gives the lineage in neither form, or in both", Positionless: true},
@@ -370,7 +370,7 @@ const (
 	E0310 Code = "E0310" // lens lacks its parameter field
 	E0311 Code = "E0311" // lens lacks its output field
 	// E0330 to E0356: the lens language, from the compiler.
-	E0330 Code = "E0330" // body holds an embedding, comprehension, let or other non-mapping
+	E0330 Code = "E0330" // body contains an embedding, comprehension, let or other non-mapping
 	E0331 Code = "E0331" // mapping key is not a plain name
 	E0332 Code = "E0332" // mapping has an attribute
 	E0333 Code = "E0333" // hidden field or definition as a key in a lens body or its lacunas
@@ -488,7 +488,7 @@ const (
 	E0620 Code = "E0620" // a CLI flag or argument that is not valid
 	E0621 Code = "E0621" // an example.cue that is not CUE, lacks a category, or has another field
 	E0622 Code = "E0622" // an examples directory with no example in it, or not a directory
-	E0623 Code = "E0623" // lineage init into a directory that already holds version files
+	E0623 Code = "E0623" // lineage init into a directory that already contains version files
 	E0624 Code = "E0624" // lineage init openapi: no openapi version, or one other than 3.0 and 3.1
 	E0625 Code = "E0625" // authoring.At or HistoryAt (or load.HistoryAt) given a path that is not fs.ValidPath, or that falls in thema's own CUE
 	E0626 Code = "E0626" // authoring.BindDevelopmentValue given a value that is not the lineage its Compiled compiled to
@@ -507,13 +507,13 @@ const (
 	E0805 Code = "E0805" // a host example binds when declared not to, or the reverse
 
 	// E0901: a panic inside thema, recovered at an operation boundary. The
-	// detail holds the panic value and stack.
+	// detail contains the panic value and stack.
 	E0901 Code = "E0901"
 	// E0902: an error from the CUE evaluator that no code describes. The
-	// detail holds CUE's message verbatim, so nothing is lost.
+	// detail contains CUE's message verbatim, so nothing is lost.
 	E0902 Code = "E0902"
 	// E0903: a plain Go error from thema that was never given a code. Every
-	// one of these is a gap to close; the detail holds its text.
+	// one of these is a gap to close; the detail contains its text.
 	E0903 Code = "E0903"
 
 	// E10xx: development states of a lineage's tip. Only the development

@@ -1,5 +1,5 @@
 #op: compile
-A lineage's directory holds its tip, `tip.thema`, at the top, and its frozen
+A lineage's directory contains its tip, `tip.thema`, at the top, and its frozen
 versions under `history/`, each named `<major>.<minor>.thema`. A `.thema` file
 with any other name or place is not a version file, and there is nothing to
 compile it as.
@@ -24,7 +24,7 @@ Schema: {
       "severity": "error",
       "headline": "v1.thema is not a version file",
       "help": [
-        "a lineage's directory holds its tip, tip.thema, and its frozen versions under history/, each named <major>.<minor>.thema"
+        "a lineage's directory contains its tip, tip.thema, and its frozen versions under history/, each named <major>.<minor>.thema"
       ]
     }
   ],
@@ -37,4 +37,4 @@ Schema: {
 -- out/text --
 error[E0101]: v1.thema is not a version file
   |
-  = help: a lineage's directory holds its tip, tip.thema, and its frozen versions under history/, each named <major>.<minor>.thema
+  = help: a lineage's directory contains its tip, tip.thema, and its frozen versions under history/, each named <major>.<minor>.thema

@@ -243,7 +243,7 @@ func (lla *lineageLoadArgs) dynLoad() (*dynamicLoader, error) {
 	return lla.attachSchema(dl)
 }
 
-// isAuthoringDir reports whether dir holds a lineage in the authoring form:
+// isAuthoringDir reports whether dir contains a lineage in the authoring form:
 // a .thema file at its top level, such as its tip, or under its history/.
 func isAuthoringDir(dir string) bool {
 	for _, d := range []string{dir, filepath.Join(dir, authoring.HistoryDir)} {
@@ -446,7 +446,7 @@ func buildInsts(rt *thema.Runtime, binsts []*build.Instance, ppath ppathf, cuepa
 			if ret.lin != nil {
 				if lin != nil {
 					return nil, nil, diag.New(diag.E0603).
-						Headlinef("packages %s and %s at the lineage path both hold a lineage", binst.PkgName, ret.binst.PkgName).
+						Headlinef("packages %s and %s at the lineage path both contain a lineage", binst.PkgName, ret.binst.PkgName).
 						Help("name one package's file with -l, or move the lineages apart").
 						Err()
 				}
@@ -485,7 +485,7 @@ func loadone(rt *thema.Runtime, binst *build.Instance, pkgpath, cuepath string) 
 		}
 		if !v.LookupPath(p).Exists() {
 			return nil, diag.New(diag.E0605).Headlinef("there is no value at %s in %s", cuepath, pkgpath).
-				Help("-p names a field of the package that holds the lineage").Err()
+				Help("-p names a field of the package that contains the lineage").Err()
 		}
 	}
 

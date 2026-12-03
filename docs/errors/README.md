@@ -97,7 +97,7 @@ A code's scope says what its condition reads: `one` when one version's files, th
 | [E0308](E0308.md) | error | versions | translating an instance, a lens failed |
 | [E0310](E0310.md) | error | one | a lens does not declare the instance it takes |
 | [E0311](E0311.md) | error | one | a lens does not declare the instance it returns |
-| [E0330](E0330.md) | error | one | a lens body holds something that is not a mapping |
+| [E0330](E0330.md) | error | one | a lens body contains something that is not a mapping |
 | [E0331](E0331.md) | error | one | a mapping's key is not a plain field name |
 | [E0332](E0332.md) | error | one | a mapping has an attribute |
 | [E0333](E0333.md) | error | one | a lens body or its lacunas declare a hidden field or a definition |
@@ -179,7 +179,7 @@ A code's scope says what its condition reads: `one` when one version's files, th
 | [E0508](E0508.md) | error | one | the data is an instance of no schema in the lineage |
 | [E0601](E0601.md) | error | one | the lineage path does not exist or cannot be read |
 | [E0602](E0602.md) | error | one | no CUE package was found at the lineage path |
-| [E0603](E0603.md) | error | one | the lineage path holds lineages in several CUE packages |
+| [E0603](E0603.md) | error | one | the lineage path contains lineages in several CUE packages |
 | [E0604](E0604.md) | error | one | the CUE path given for the lineage is not a path |
 | [E0605](E0605.md) | error | one | there is no value at the CUE path given for the lineage |
 | [E0606](E0606.md) | error | one | a cue.mod/module.cue above the lineage is not valid |
@@ -195,14 +195,14 @@ A code's scope says what its condition reads: `one` when one version's files, th
 | [E0618](E0618.md) | error | one | the server cannot listen on the address |
 | [E0620](E0620.md) | error | one | a flag or argument is not valid |
 | [E0621](E0621.md) | error | one | an example's example.cue is not valid |
-| [E0622](E0622.md) | error | one | the examples directory holds no example |
-| [E0623](E0623.md) | error | one | the directory for a new lineage already holds version files |
+| [E0622](E0622.md) | error | one | the examples directory contains no example |
+| [E0623](E0623.md) | error | one | the directory for a new lineage already contains version files |
 | [E0624](E0624.md) | error | one | the document is not of an OpenAPI version thema converts |
 | [E0625](E0625.md) | error | one | the directory to position a lineage's files under is not a valid path |
 | [E0626](E0626.md) | error | one | the lineage bound on the development path is not the one that was compiled |
 | [E0627](E0627.md) | error | one | the placements given to Compose cannot be written as one package |
 | [E0628](E0628.md) | error | one | a generated file on disk is not what would be generated |
-| [E0629](E0629.md) | error | one | the lineage's directory holds .thema files under history/, and its history is read from another |
+| [E0629](E0629.md) | error | one | the lineage's directory contains .thema files under history/, and its history is read from another |
 | [E0701](E0701.md) | error | one | generating code from the schema failed |
 | [E0801](E0801.md) | error | one | the playground request is malformed |
 | [E0802](E0802.md) | error | one | the playground request gives the lineage in neither form, or in both |

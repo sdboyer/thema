@@ -44,7 +44,7 @@ const (
 	// TipFile is the tip: the version being worked on. Its version is never
 	// written; it is derived against the newest frozen version.
 	TipFile = "tip" + Ext
-	// HistoryDir holds the frozen versions, one <major>.<minor>.thema each.
+	// HistoryDir contains the frozen versions, one <major>.<minor>.thema each.
 	HistoryDir = "history"
 	// TipName is the tip's name where a version's number would be: in
 	// messages, and in output that names versions. The tip has no number
@@ -93,8 +93,8 @@ func Load(fsys fs.FS, dir string, opts ...Option) (name string, files []File, er
 			return "", nil, err
 		case len(stray) > 0:
 			return "", nil, diag.New(diag.E0629).
-				Headlinef("%s holds %s files, but the lineage's history is %s", own, Ext, hist).
-				Notef(token.NoPos, "it holds %s", strings.Join(stray, ", ")).
+				Headlinef("%s contains %s files, but the lineage's history is %s", own, Ext, hist).
+				Notef(token.NoPos, "it contains %s", strings.Join(stray, ", ")).
 				Helpf("keep the lineage's history in one directory, %s", hist).
 				Err()
 		}
@@ -297,13 +297,13 @@ func splitLayout(files []File) (history []File, tip *File, err error) {
 		case misplacedVersion.MatchString(f.Path):
 			errs = cerrors.Append(errs, diag.New(diag.E0148).
 				Headlinef("%s is a numbered version at the top of the lineage's directory", f.Path).
-				Note(token.NoPos, "the top of the lineage's directory holds only the tip, "+TipFile+"; numbered versions are frozen, and live under "+HistoryDir+"/").
+				Note(token.NoPos, "the top of the lineage's directory contains only the tip, "+TipFile+"; numbered versions are frozen, and live under "+HistoryDir+"/").
 				Helpf("move it to %s/%s", HistoryDir, f.Path).
 				Err())
 		default:
 			errs = cerrors.Append(errs, diag.New(diag.E0101).
 				Headlinef("%s is not a version file", f.Path).
-				Helpf("a lineage's directory holds its tip, %s, and its frozen versions under %s/, each named <major>.<minor>%s", TipFile, HistoryDir, Ext).
+				Helpf("a lineage's directory contains its tip, %s, and its frozen versions under %s/, each named <major>.<minor>%s", TipFile, HistoryDir, Ext).
 				Err())
 		}
 	}
@@ -491,8 +491,8 @@ func parseVersion(f File, name string, tip bool) (*version, error) {
 // field: Schema: a: int collapses the field into one line, and the file's
 // three fields are written with their braces so that each reads as the block
 // it is. A lens block is written as its parameter, ForwardLens: (prev): {...},
-// which is CUE's shorthand for a struct holding one field labeled (prev); the
-// braces it keeps are its parameter's. Beneath them the shorthand is
+// which is CUE's shorthand for a struct containing one field labeled (prev);
+// the braces it keeps are its parameter's. Beneath them the shorthand is
 // accepted; Format expands it. The parser leaves a shorthand's struct without
 // a brace position.
 func noShorthand(f *ast.Field) cerrors.Error {
