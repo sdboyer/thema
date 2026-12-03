@@ -24,8 +24,8 @@
 // has no TargetLanguageVersion; NewComment is copied from
 // cuelang.org/go/internal; a [cue.Value]'s own Context replaces
 // internal/value's; and the go:generate directives, whose generators are not
-// copied, are dropped. fork.go also holds the one table the decoder uses from
-// upstream's encoder files.
+// copied, are dropped. fork.go also contains the one table the decoder uses
+// from upstream's encoder files.
 //
 // Package jsonschema converts JSON Schema to CUE.
 //

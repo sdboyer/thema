@@ -2,7 +2,7 @@
 A minor version accepts every value its predecessor accepts at every path. A
 bound, a narrower kind or a smaller disjunction rejects values the predecessor
 accepted. A field the predecessor admitted only through `...` is the same case
-(see also issue #47): it may already hold any value, so declaring it with a type
+(see also issue #47): it may already have any value, so declaring it with a type
 narrows it.
 -- lineage.cue --
 name: "ship"

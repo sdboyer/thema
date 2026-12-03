@@ -1,4 +1,4 @@
-#description: A definition holds the lineage, and a schema in the text refers to another field of the same schema. A schema may refer to its own body wherever the lineage is held; this is the case #265 broke.
+#description: A definition contains the lineage, and a schema in the text refers to another field of the same schema. A schema may refer to its own body whatever encloses the lineage; this is the case #265 broke.
 #expect: ok
 #spec: docs/invariants.md:116-118, docs/invariants.md:143-148
 #at: lin.h

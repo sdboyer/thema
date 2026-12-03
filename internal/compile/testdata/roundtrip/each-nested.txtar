@@ -1,4 +1,4 @@
-each inside each (#167): a list of structs each holding a list, mapped two
+each inside each (#167): a list of structs each containing a list, mapped two
 lists deep. The issue's example, with closed schemas.
 -- ship/history/0.0.thema --
 Schema: close({

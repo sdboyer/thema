@@ -15,7 +15,7 @@ import (
 	"cuelang.org/go/cue/ast"
 )
 
-// ExtensionsAttr is the name of the attribute that holds a property's x-
+// ExtensionsAttr is the name of the attribute that contains a property's x-
 // keywords: @openapi(x-a=1, x-b="b").
 const ExtensionsAttr = "openapi"
 
@@ -33,17 +33,17 @@ func (s *state) addExtension(key string, n cue.Value) {
 	s.extensions = append(s.extensions, extension{key, n})
 }
 
-// rawKey matches the keys an attribute holds as written: words of letters,
+// rawKey matches the keys an attribute contains as written: words of letters,
 // digits and _, each starting with a letter or _, joined by -. Every other
 // key is written as a string literal, as some, such as x-1e or x-a//b, do
 // not scan as an attribute's tokens.
 var rawKey = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(-[A-Za-z_][A-Za-z0-9_]*)*$`)
 
-// extensionsAttr returns the attribute that holds the property schema's x-
+// extensionsAttr returns the attribute that contains the property schema's x-
 // keywords, or nil if it has none: @openapi(key=value, ...), with the keys
 // sorted and each value its compact JSON. A key matching rawKey is written
 // as it is, and any other as a JSON string. A value that isn't JSON, which
-// a document written in CUE can hold, is an error, reported on s, the
+// a document written in CUE can contain, is an error, reported on s, the
 // state of the schema with the property, for every key that has one. Bytes
 // are among them: JSON would write them as a base64 string, a different
 // value.
@@ -58,8 +58,8 @@ func (si schemaInfo) extensionsAttr(s *state) *ast.Attribute {
 	b.WriteString("@" + ExtensionsAttr + "(")
 	failed := false
 	for i, e := range exts {
-		if holdsBytes(e.value) {
-			s.errf(e.value, "cannot encode the value of %q as JSON: it holds bytes", e.key)
+		if containsBytes(e.value) {
+			s.errf(e.value, "cannot encode the value of %q as JSON: it contains bytes", e.key)
 			failed = true
 			continue
 		}
@@ -89,10 +89,10 @@ func (si schemaInfo) extensionsAttr(s *state) *ast.Attribute {
 	return &ast.Attribute{Text: b.String()}
 }
 
-// holdsBytes reports whether v, or a value in it that MarshalJSON writes,
+// containsBytes reports whether v, or a value in it that MarshalJSON writes,
 // is bytes. As MarshalJSON does, it takes each level's default, and reads a
 // list's elements and a struct's regular fields.
-func holdsBytes(v cue.Value) bool {
+func containsBytes(v cue.Value) bool {
 	v, _ = v.Default()
 	var it interface {
 		Next() bool
@@ -118,7 +118,7 @@ func holdsBytes(v cue.Value) bool {
 		return false
 	}
 	for it.Next() {
-		if holdsBytes(it.Value()) {
+		if containsBytes(it.Value()) {
 			return true
 		}
 	}
@@ -126,9 +126,9 @@ func holdsBytes(v cue.Value) bool {
 }
 
 // jsonString returns s as a JSON string, without escaping HTML. It is a CUE
-// string too: JSON writes a \ as \\, so it holds no interpolation, which an
-// attribute may not hold, and escapeBOM escapes the one rune JSON leaves
-// that CUE's scanner refuses.
+// string too: JSON writes a \ as \\, so it contains no interpolation, which
+// an attribute may not contain, and escapeBOM escapes the one rune JSON
+// leaves that CUE's scanner refuses.
 func jsonString(s string) []byte {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)

@@ -17,9 +17,10 @@ import (
 	"github.com/sdboyer/thema/internal/util"
 )
 
-// heldSrc is package p, which holds the same lineage in each of the ways a
-// framework holds lineages in definitions, and writes closedness of its own.
-const heldSrc = `package p
+// inDefinitionSrc is package p, which contains the same lineage in each of the
+// ways a framework places lineages in definitions, and writes closedness of
+// its own.
+const inDefinitionSrc = `package p
 
 import "github.com/sdboyer/thema"
 
@@ -50,8 +51,8 @@ _own: {
 	}
 }
 own: _own
-heldOwn: [string]: #Op
-heldOwn: get: query: _own
+ownInDefinition: [string]: #Op
+ownInDefinition: get: query: _own
 
 // A definition the lineage declares, beneath it: closedness of the author's
 // that a version file cannot write.
@@ -61,8 +62,8 @@ _entry: {
 	schemas: "0": "0": #Entry
 }
 entry: thema.Lineage & _entry
-heldEntry: [string]: #Op
-heldEntry: get: query: _entry
+entryInDefinition: [string]: #Op
+entryInDefinition: get: query: _entry
 `
 
 // ownSchema is how the version files write _own's schema.
@@ -82,17 +83,17 @@ const ownSchema = `Schema: {
 }
 `
 
-// TestDecompileHeldInDefinition checks that a lineage held in a definition
-// decompiles as its author wrote it (#256): CUE closes the lineage, and every
-// schema in it, where it is held, and writes a closed schema wrapped as
+// TestDecompileInDefinition checks that a lineage in a definition decompiles
+// as its author wrote it (#256): CUE closes the lineage, and every schema in
+// it, because a definition encloses it, and writes a closed schema wrapped as
 // {_#def, _#def: ...}, which is neither the author's nor something a version
 // file may declare (E0151). Closedness the author wrote stays, and closedness
 // the author wrote that a version file cannot (a definition beneath the
-// lineage, which closes an entry) is refused, held or not. Every decompiled
-// lineage compiles, binds, and decompiles the same again.
-func TestDecompileHeldInDefinition(t *testing.T) {
+// lineage, which closes an entry) is refused, in a definition or not. Every
+// decompiled lineage compiles, binds, and decompiles the same again.
+func TestDecompileInDefinition(t *testing.T) {
 	ctx := cuecontext.New()
-	root := ctx.BuildInstance(heldModule(t, heldSrc))
+	root := ctx.BuildInstance(loadModule(t, inDefinitionSrc))
 	if err := root.Err(); err != nil {
 		t.Fatal(cerrors.Details(err, nil))
 	}
@@ -104,9 +105,9 @@ func TestDecompileHeldInDefinition(t *testing.T) {
 		{path: "nested.b.c[0].lin", schema: idSchema},
 		{path: "#Defs.q", schema: idSchema},
 		{path: "own", schema: ownSchema},
-		{path: "heldOwn.get.query", schema: ownSchema},
+		{path: "ownInDefinition.get.query", schema: ownSchema},
 		{path: "entry", refused: "closed as a definition is"},
-		{path: "heldEntry.get.query", refused: "closed as a definition is"},
+		{path: "entryInDefinition.get.query", refused: "closed as a definition is"},
 	}
 	for _, c := range cases {
 		t.Run(c.path, func(t *testing.T) {
@@ -151,10 +152,10 @@ func TestDecompileHeldInDefinition(t *testing.T) {
 	}
 }
 
-// heldModule loads package p, the root of the CUE module example.com/p, from
+// loadModule loads package p, the root of the CUE module example.com/p, from
 // src, serving thema's CUE module from the copy embedded in thema, as thema's
 // load package does: load imports this package.
-func heldModule(t *testing.T, src string) *build.Instance {
+func loadModule(t *testing.T, src string) *build.Instance {
 	t.Helper()
 	fsys := fstest.MapFS{"cue.mod/module.cue": {Data: []byte(util.ModuleFile("example.com/p"))}, "p.cue": {Data: []byte(src)}}
 	root := filepath.Join(util.Prefix, "example.com", "p")

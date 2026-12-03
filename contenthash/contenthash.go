@@ -10,7 +10,7 @@
 // identity is [thema.Schema.ID], never Of applied to the lineage.
 //
 // The canonical form is the one a version's schema digest is taken over, so
-// what holds for a schema digest holds for these digests:
+// what is true of a schema digest is true of these digests:
 //
 //   - Comments, positions, layout, the order of fields and declarations, and
 //     the names of lets don't change the canonical form.
@@ -48,9 +48,9 @@ const Generation = contenthash.Generation
 // Form returns the canonical form of v, the text its digest is taken over. It
 // is for telling why two digests differ; compare digests, not forms.
 //
-// v is hashed as it is given. A value that holds a lineage holds what thema
-// contributes to it too, as a bound lineage does; Form doesn't set that
-// aside, as [thema.Schema.ID] does. It is an error for v to hold an error.
+// v is hashed as it is given. A value that contains a lineage contains what
+// thema contributes to it too, as a bound lineage does; Form doesn't set that
+// aside, as [thema.Schema.ID] does. It is an error for v to contain an error.
 func Form(v cue.Value) (string, error) {
 	return contenthash.Form(v)
 }

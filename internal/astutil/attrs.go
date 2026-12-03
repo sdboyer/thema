@@ -1,4 +1,4 @@
-// Package astutil holds helpers for CUE syntax trees.
+// Package astutil contains helpers for CUE syntax trees.
 package astutil
 
 import (

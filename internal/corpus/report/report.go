@@ -71,7 +71,7 @@ type Report struct {
 	Suites []SuiteInfo
 	// Cases are the cases of either revision, sorted by name.
 	Cases []CaseInfo
-	// Cells holds one cell per case and suite, by case, then by suite in the
+	// Cells has one cell per case and suite, by case, then by suite in the
 	// order of Suites.
 	Cells []Cell
 	// BeforeProblems and AfterProblems are each revision's breaches of the

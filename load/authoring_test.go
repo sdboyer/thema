@@ -16,7 +16,7 @@ import (
 	"github.com/sdboyer/thema/lacuna"
 )
 
-// An authoring directory, as an external module would hold one.
+// An authoring directory, as an external module would contain one.
 var shipDir = fstest.MapFS{
 	"lineages/ship/history/0.0.thema": {Data: []byte("Schema: {\n\tfirstfield: string\n}\n")},
 	"lineages/ship/history/1.0.thema": {Data: []byte(`Schema: {
@@ -178,7 +178,7 @@ func TestAuthoringRequiredConcrete(t *testing.T) {
 // A name an open struct admits through its ... is not one it declares, so a
 // field one version declares and the other only admits is added or removed,
 // as between closed structs: no implicit copy produces it (#159). What an
-// instance holds under an open struct that no lens maps, translation carries
+// instance has under an open struct that no lens maps, translation carries
 // wherever the target struct is open, promotes into a field the target
 // declares when the value is an instance of it and the lens does not write it,
 // and otherwise sets aside with a lacuna (#158, #193). The derived backward lens leaves such a
@@ -229,7 +229,7 @@ ForwardLens: (prev): {
 				// Backward, b is carried as a field 0.0 does not declare (#158).
 				{from: thema.SV(1, 0), to: thema.SV(0, 0), data: abf, want: abfOut},
 				// Forward, the lens writes b, and its value stands: a b the
-				// instance held is set aside, whatever its value.
+				// instance had is set aside, whatever its value.
 				{from: thema.SV(0, 0), to: thema.SV(1, 0), data: abf, want: abtOut, lacunas: []lacuna.Type{lacuna.DroppedField}},
 				{from: thema.SV(0, 0), to: thema.SV(1, 0), data: `{a: "x", b: "s"}`, want: abtOut, lacunas: []lacuna.Type{lacuna.DroppedField}},
 				// The same b as the lens's loses nothing.

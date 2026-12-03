@@ -233,7 +233,7 @@ type walker struct {
 	oldRoot, newRoot cue.Value
 	top              cue.Value
 	findings         []Finding
-	// stack holds the reference pairs being compared, to end the walk of
+	// stack stores the reference pairs being compared, to end the walk of
 	// recursive schemas (next?: #Node) where it reenters itself.
 	stack []string
 }
@@ -436,7 +436,7 @@ func (w *walker) refPair(pred, succ cue.Value) (string, bool) {
 
 // Branches splits v into its disjunction alternatives, with defaults removed:
 // Expr reports *1 | int as the single alternative int, and *"a" | "a" | "b" as
-// "a" and "b". Defaults are compared separately, by the field that holds them.
+// "a" and "b". Defaults are compared separately, by the field that has them.
 // A reference is split as the value it refers to, since Expr would report
 // only the reference; a builtin validator value (time.Time) is kept as is, so
 // that it is still read as a validator. A conjunction with a disjunctive

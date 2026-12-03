@@ -31,7 +31,7 @@ import (
 // error naming its edge; nothing is approximated.
 //
 // Every version is decompiled to its file under history/, and the tip is
-// clean: tip.thema holds the newest version's schema and no lenses, as just
+// clean: tip.thema contains the newest version's schema and no lenses, as just
 // after that version was cut.
 //
 // lin is the lineage value, as compiled or as loaded; it need not be bound.
@@ -68,7 +68,7 @@ func decompile(lin cue.Value) (name string, files []File, err error) {
 			fkey, bkey := edgeKey(prev.v, v.v), edgeKey(v.v, prev.v)
 			var fwdEntries []dentry
 			if l, ok := lenses[fkey]; ok {
-				fwd, err = decompileLens(l, heldClosed(lin, lensPath(fkey)), edgeName(prev.v, v.v), prev.v, v.v, prev.schema, v.schema)
+				fwd, err = decompileLens(l, closedByEnclosure(lin, lensPath(fkey)), edgeName(prev.v, v.v), prev.v, v.v, prev.schema, v.schema)
 				if err != nil {
 					return "", nil, err
 				}
@@ -78,7 +78,7 @@ func decompile(lin cue.Value) (name string, files []File, err error) {
 			if !ok {
 				return "", nil, fmt.Errorf("no lens %s", edgeName(v.v, prev.v))
 			}
-			bwd, err = decompileLens(l, heldClosed(lin, lensPath(bkey)), edgeName(v.v, prev.v), v.v, prev.v, v.schema, prev.schema)
+			bwd, err = decompileLens(l, closedByEnclosure(lin, lensPath(bkey)), edgeName(v.v, prev.v), v.v, prev.v, v.schema, prev.schema)
 			if err != nil {
 				return "", nil, err
 			}
@@ -106,16 +106,16 @@ func decompile(lin cue.Value) (name string, files []File, err error) {
 }
 
 // NewTip returns the tip of a new lineage whose one version is schema:
-// tip.thema holding schema, laid out as Decompile writes a version file. The
-// history is empty, so the tip cuts as 0.0.
+// tip.thema containing schema, laid out as Decompile writes a version file.
+// The history is empty, so the tip cuts as 0.0.
 //
 // A schema that is recursively closed as a whole, a definition or a value
 // reached through one, is written without that closedness, as Decompile
-// writes a schema of a lineage held in a definition: it is where the value
-// was held, not what the new lineage's author wrote in it. What its contents
-// close themselves stays (see cueview.Unwrapped).
+// writes a schema of a lineage in a definition: it comes from what enclosed
+// the value, not from what the new lineage's author wrote in it. What its
+// contents close themselves stays (see cueview.Unwrapped).
 func NewTip(schema cue.Value) (File, error) {
-	text, err := versionText(dversion{schema: schema, held: true}, thema.SyntacticVersion{}, nil, nil)
+	text, err := versionText(dversion{schema: schema, enclosed: true}, thema.SyntacticVersion{}, nil, nil)
 	if err != nil {
 		return File{}, diag.InternalErr(fmt.Errorf("writing a new tip: %w", err))
 	}
@@ -125,30 +125,31 @@ func NewTip(schema cue.Value) (File, error) {
 type dversion struct {
 	v      thema.SyntacticVersion
 	schema cue.Value
-	// held says the schema's closedness as a whole, if it has any, is where
-	// the lineage is held (see heldClosed), and is not written.
-	held bool
+	// enclosed says the schema's closedness as a whole, if it has any, comes
+	// from what encloses the lineage (see closedByEnclosure), and is not
+	// written.
+	enclosed bool
 }
 
-// heldClosed reports whether the value at p beneath the lineage lin is
-// recursively closed only because lin is: closedness that comes from where
-// the lineage is held, such as a definition it is a field of, or one a
+// closedByEnclosure reports whether the value at p beneath the lineage lin is
+// recursively closed only because lin is: closedness that comes from what
+// encloses the lineage, such as a definition it is a field of, or one a
 // pattern unifies it with (#Op: {query?: thema.Lineage}, with
 // ops: [string]: #Op). CUE closes a value reached through a definition, and
 // the values its definition declares beneath it with it. thema takes no
 // position on openness, and closedness from outside the lineage is not the
 // author's: Decompile does not write it (#256).
 //
-// The closedness is the holder's when lin is recursively closed and so is
-// every value on the path to p, none of them reached through a definition
-// of its own. A value whose closedness starts beneath the lineage, such as
-// an entry written as a definition the lineage declares
-// (schemas: "0": "0": #Entry), is closed by the author, or by a narrowing
-// at the lineage's use, and a version file cannot write that: Decompile
-// refuses it. The value at p itself is not looked through: what it closes
-// itself is in its own syntax (see cueview.Unwrapped), and a schema or lens
-// refers to no definition outside its body (bind refuses one).
-func heldClosed(lin cue.Value, p cue.Path) bool {
+// The closedness comes from what encloses the lineage when lin is recursively
+// closed and so is every value on the path to p, none of them reached through
+// a definition of its own. A value whose closedness starts beneath the
+// lineage, such as an entry written as a definition the lineage declares
+// (schemas: "0": "0": #Entry), is closed by the author, or by a narrowing at
+// the lineage's use, and a version file cannot write that: Decompile refuses
+// it. The value at p itself is not looked through: what it closes itself is
+// in its own syntax (see cueview.Unwrapped), and a schema or lens refers to
+// no definition outside its body (bind refuses one).
+func closedByEnclosure(lin cue.Value, p cue.Path) bool {
 	if !lin.IsClosedRecursively() {
 		return false
 	}
@@ -211,9 +212,9 @@ func decompileVersions(lin cue.Value) ([]dversion, error) {
 				return nil, fmt.Errorf("schemas.%s: %q is not a minor version", majors.Selector(), minors.Selector())
 			}
 			vs = append(vs, dversion{
-				v:      thema.SV(uint(major), uint(minor)),
-				schema: minors.Value().LookupPath(cue.MakePath(cue.Str("schema"))),
-				held:   heldClosed(lin, schemaPath(majors.Selector(), minors.Selector())),
+				v:        thema.SV(uint(major), uint(minor)),
+				schema:   minors.Value().LookupPath(cue.MakePath(cue.Str("schema"))),
+				enclosed: closedByEnclosure(lin, schemaPath(majors.Selector(), minors.Selector())),
 			})
 		}
 	}
@@ -272,7 +273,7 @@ type dentry struct {
 // form (v0_0, or item); the decompiled block is renamed to the authoring
 // form's prev and self once it is built. lacunas are the lens's
 // declared lacunas in list order, keyed by full path; only the lens's body
-// holds them, not an each body's.
+// has them, not an each body's.
 type dbody struct {
 	root string
 	// src is the schema of the version the lens takes, against which a
@@ -306,14 +307,14 @@ type branch struct {
 }
 
 // decompileLens reads the mappings of the lens lname, from sv to tv; lname
-// names it in errors, v0.0->v1.0. held
-// says the lens's closedness as a whole is where the lineage is held (see
-// heldClosed), and is not read.
-func decompileLens(l cue.Value, held bool, lname string, sv, tv thema.SyntacticVersion, src, tgt cue.Value) (*dbody, error) {
+// names it in errors, v0.0->v1.0. enclosed
+// says the lens's closedness as a whole comes from what encloses the lineage
+// (see closedByEnclosure), and is not read.
+func decompileLens(l cue.Value, enclosed bool, lname string, sv, tv thema.SyntacticVersion, src, tgt cue.Value) (*dbody, error) {
 	// The whole lens is exported, so that references to input stay references
 	// (exported alone, result's references to it would become a generated let).
 	view := cueview.Documented
-	if held {
+	if enclosed {
 		view = cueview.Unwrapped
 	}
 	n, err := view(l)
@@ -657,7 +658,7 @@ func (b *dbody) branches(brs []branch, tbase cue.Path, lname string) error {
 		if s, ok := g.brs[0].field.Value.(*ast.StructLit); ok && len(g.brs) == 1 {
 			// A struct the target may omit, written where there is enough
 			// data for it: a condition on what the source has, which Compile
-			// derives again from what the struct holds.
+			// derives again from what the struct contains.
 			if !b.allPresence(g.brs[0].cond) {
 				return fmt.Errorf("lens %s is outside the authoring form: %s is written under a condition the authoring form cannot express", lname, tpath)
 			}
@@ -1170,10 +1171,10 @@ func stringLit(x ast.Expr) (string, error) {
 }
 
 // fieldPaths reads the paths of a lacuna's sourceFields or targetFields: a
-// list of {path: "..."} structs, each possibly under a presence test, or a reference to a
-// let holding the list an each body's drop aggregates, in which case the
-// lists' paths are returned too: the list from input, then, for an each
-// nested in another, each list from the enclosing one's item.
+// list of {path: "..."} structs, each possibly under a presence test, or a
+// reference to a let whose value is the list an each body's drop aggregates,
+// in which case the lists' paths are returned too: the list from input, then,
+// for an each nested in another, each list from the enclosing one's item.
 func fieldPaths(exprs []ast.Expr, lets map[string]ast.Expr) (paths []cue.Path, each []cue.Path, err error) {
 	for _, x := range exprs {
 		if id, ok := x.(*ast.Ident); ok {
@@ -1239,7 +1240,7 @@ func pathLit(x ast.Expr) (cue.Path, error) {
 		return cue.ParsePath(s), nil
 	case *ast.Interpolation:
 		// String parts and one index per list, alternating, the last string
-		// part holding the path within the innermost element.
+		// part containing the path within the innermost element.
 		if n := len(x.Elts); n >= 3 && n%2 == 1 {
 			if tail, ok := x.Elts[n-1].(*ast.BasicLit); ok && strings.HasPrefix(tail.Value, ")].") {
 				return cue.ParsePath(strings.TrimSuffix(strings.TrimPrefix(tail.Value, ")]."), `"`)), nil
@@ -1383,9 +1384,9 @@ func elementOf(v cue.Value, p cue.Path) cue.Value {
 // value reached through a definition (#Foo) exports as. Written into a version
 // file, the wrapper would be a hidden definition of the author's, which bind
 // refuses (E0151). A schema that declares a field _#def of its own is written
-// as it is, and bind refuses it there. A schema whose closedness is where its
-// lineage is held is written without it (see heldClosed), and never has the
-// wrapper.
+// as it is, and bind refuses it there. A schema whose closedness comes from
+// what encloses its lineage is written without it (see closedByEnclosure),
+// and never has the wrapper.
 func closedWrapper(sch cue.Value, n ast.Node) bool {
 	if !sch.IsClosedRecursively() {
 		return false
@@ -1415,7 +1416,7 @@ func closedWrapper(sch cue.Value, n ast.Node) bool {
 // edge the lenses are on.
 func versionText(v dversion, prev thema.SyntacticVersion, fwd, bwd *dbody) (string, error) {
 	view := cueview.Documented
-	if v.held {
+	if v.enclosed {
 		view = cueview.Unwrapped
 	}
 	n, err := view(v.schema)
@@ -1423,7 +1424,7 @@ func versionText(v dversion, prev thema.SyntacticVersion, fwd, bwd *dbody) (stri
 		return "", fmt.Errorf("%s: schema: %w", vname(v.v), err)
 	}
 	if closedWrapper(v.schema, n) {
-		return "", fmt.Errorf("%s: schema is outside the authoring form: it is closed as a definition is by something within the lineage or its narrowing, not by where the lineage is held, and a version file cannot write that", vname(v.v))
+		return "", fmt.Errorf("%s: schema is outside the authoring form: it is closed as a definition is by something within the lineage or its narrowing, not by what encloses the lineage, and a version file cannot write that", vname(v.v))
 	}
 	var parts []string
 	var expr ast.Expr

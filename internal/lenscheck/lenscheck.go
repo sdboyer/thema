@@ -21,7 +21,7 @@
 //     lens, and no path may be written twice with values that could disagree.
 //
 // Lacunas follow the same rules: conditions are patterns, and the values they
-// report must be present when the condition holds.
+// report must be present when the condition is true.
 //
 // Verdicts are three-valued: where the walk cannot decide, it says so
 // ([Unknown]) rather than guess, and bind treats Unknown as a failure. Each
@@ -303,10 +303,10 @@ type walker struct {
 	// than failing, but it is evaluated, so an evaluation error fails the lens.
 	hidden  int
 	targets map[string]targetLookup
-	// pinned holds the value a lens path must fit where that is not the target
+	// pinned stores the value a lens path must fit where that is not the target
 	// schema's: a lacuna's message is a string.
 	pinned map[string]cue.Value
-	// altPins holds, innermost last, the alternative of a disjunctive target
+	// altPins stores, innermost last, the alternative of a disjunctive target
 	// that a struct literal being walked was matched to: lookups beneath the
 	// literal's path descend from it. A pin with no value marks a literal no
 	// alternative was chosen for, beneath which nothing is looked up.
@@ -1054,7 +1054,7 @@ func (w *walker) composite(e *ast.StructLit, q cue.Path, gs []pattern, pos token
 //   - embeddings only (a copy, or a struct reached by reference): each is
 //     written at q and proven as what it is;
 //   - a mixture of these is not proven: what the instance's struct is made of
-//     depends on which arms hold.
+//     depends on which arms apply.
 func (w *walker) compositeDisjunct(e *ast.StructLit, q cue.Path, gs []pattern, pos token.Pos, alts []cue.Value) {
 	subj := w.subject(q)
 	var fields []*ast.Field
@@ -1237,7 +1237,7 @@ func (w *walker) list(e *ast.ListLit, q cue.Path, gs []pattern, pos token.Pos) {
 		switch elt.(type) {
 		case *ast.Comprehension:
 			w.add(Finding{Path: w.subject(q), Verdict: Unknown, Rule: RuleUnknownDynamic,
-				Detail: "builds list elements with a comprehension beside other elements, so how many there are and what they hold depends on the instance", Help: "write each element, or one comprehension alone", Pos: pos})
+				Detail: "builds list elements with a comprehension beside other elements, so how many there are and what they contain depends on the instance", Help: "write each element, or one comprehension alone", Pos: pos})
 			return
 		case *ast.Ellipsis:
 			w.add(Finding{Path: w.subject(q), Verdict: NotTotal, Rule: RuleNotAValue,
@@ -1374,7 +1374,7 @@ func (w *walker) each(comp *ast.Comprehension, q cue.Path, gs []pattern, pos tok
 	// Inside the body, a path into the source list's open element reads this
 	// comprehension's item. A comprehension nested in another's body over a
 	// list that is not in the enclosing item would leave a path into an open
-	// element ambiguous between the two items: the proof holds, but the
+	// element ambiguous between the two items: the proof is valid, but the
 	// program cannot say which item a path reads.
 	if n := len(w.eachSources); n > 0 && !cuetil.PathHasPrefix(p, appendPath(w.eachSources[n-1], cue.AnyIndex)) {
 		w.ir.failf("%s maps the elements of %s inside the body mapping those of %s, outside its element, which the IR does not carry", subj, w.inputRef(p), w.inputRef(w.eachSources[n-1]))
@@ -1638,7 +1638,7 @@ func (w *walker) descendTarget(root cue.Value, q cue.Path, from int) targetLooku
 			if k, ok := cuetil.PatternKey(w.ctx, cur, cue.MakePath(sels[i:]...)); ok {
 				key := cue.MakePath(append(sels[:i:i], k.Selectors()...)...)
 				f.Detail += patternClause(key, q, w.subject)
-				f.Help = fmt.Sprintf("a lens writes only fields declared by name: declare %s in the target schema to write it, or copy the struct that holds it whole", key)
+				f.Help = fmt.Sprintf("a lens writes only fields declared by name: declare %s in the target schema to write it, or copy the struct that contains it whole", key)
 			}
 			return targetLookup{finding: f}
 		}
@@ -1691,7 +1691,7 @@ func (w *walker) lookupSource(p cue.Path, gs []pattern) sourceLookup {
 					next = append(next, alt)
 					declaredIn++
 					optional = true
-					reason = fmt.Sprintf("%s is _ in the source schema, which need not hold %s", w.inputRef(cue.MakePath(sels[:i]...)), sel)
+					reason = fmt.Sprintf("%s is _ in the source schema, which need not have %s", w.inputRef(cue.MakePath(sels[:i]...)), sel)
 					continue
 				}
 				child, csel, ok := cuetil.DeclaredChild(w.ctx, alt, sel)
@@ -1872,10 +1872,10 @@ func (w *walker) requiredByParent(q cue.Path) bool {
 }
 
 // candidates returns, for each write that gives result path cq a value where
-// the enclosing write's patterns gs hold, the patterns it still needs beyond gs.
-// A copy at an ancestor of cq whose source declares the rest of the path gives
-// cq a value too, where the instance has it. written reports whether cq is
-// written at all.
+// the enclosing write's patterns gs are true, the patterns it still needs
+// beyond gs. A copy at an ancestor of cq whose source declares the rest of the
+// path gives cq a value too, where the instance has it. written reports whether
+// cq is written at all.
 func (w *walker) candidates(gs []pattern, cq cue.Path) (cands [][]pattern, written bool) {
 	for _, wr := range w.writes {
 		patterns := wr.patterns
@@ -2006,7 +2006,7 @@ func altList(alts []int) string {
 
 // walkLacunas checks each lacuna the lens declares: its condition is a pattern,
 // its message is a string and its type a literal, and the values it reports are
-// present where the condition holds. Lacuna fields are not writes, and a path
+// present where the condition is true. Lacuna fields are not writes, and a path
 // they read that may be absent is fixed in the condition.
 func (w *walker) walkLacunas() {
 	w.quiet++
@@ -2064,7 +2064,7 @@ func (w *walker) walkLacunas() {
 }
 
 // lacunaMessage checks a lacuna's message as a value that must be a string
-// where the condition holds: a copy, a literal or a computation, judged as a
+// where the condition is true: a copy, a literal or a computation, judged as a
 // result field would be against a target of string.
 func (w *walker) lacunaMessage(lp cue.Path, x ast.Expr, gs []pattern) {
 	mp := appendPath(lp, cue.Str("message"))
@@ -2241,7 +2241,7 @@ func (w *walker) lacunaRefs(lp cue.Path, name string, x ast.Expr, gs []pattern) 
 }
 
 // lacunaValue checks that the value a lacuna reports evaluates when the
-// lacuna's condition (gs) holds: input paths it reads are present, a result
+// lacuna's condition (gs) is true: input paths it reads are present, a result
 // field it refers to is written under the condition, and a computation is
 // over the provable operations. It returns the value as the program's
 // expression.
@@ -2283,7 +2283,7 @@ func (w *walker) lacunaValue(subj string, x ast.Expr, gs []pattern, pos token.Po
 }
 
 // lacunaInputs checks that the input paths the lacuna value x reads are
-// present when the lacuna's condition (gs) holds.
+// present when the lacuna's condition (gs) is true.
 func (w *walker) lacunaInputs(subj string, x ast.Expr, gs []pattern, pos token.Pos) {
 	for _, p := range w.inputRefs(x) {
 		src := w.lookupSource(p, gs)
@@ -2381,7 +2381,7 @@ func (w *walker) pathOf(x ast.Expr) (cue.Path, bool) {
 	var p cue.Path
 	for i, c := range conjs {
 		// A read through arms (a field written under if) reads the path only
-		// where they hold.
+		// where they are true.
 		if !w.syn.FromInput(c) || len(c.Arms) > 0 {
 			return cue.Path{}, false
 		}

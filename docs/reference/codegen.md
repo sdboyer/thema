@@ -26,7 +26,7 @@ Schema: {
 
 ## OpenAPI
 
-Generates an OpenAPI 3.0 document whose `components.schemas` holds the schema as one object schema, plus one sibling schema for each definition the schema declares.
+Generates an OpenAPI 3.0 document whose `components.schemas` contains the schema as one object schema, plus one sibling schema for each definition the schema declares.
 
 **Takes**
 
@@ -37,7 +37,7 @@ Generates an OpenAPI 3.0 document whose `components.schemas` holds the schema as
 
 - The top level has four fields: `openapi: "3.0.0"`, `info` (`title` is the lineage's name, `version` is the schema's version), `paths: {}`, and `components.schemas`.
 - The schema is named after the lineage, exactly as the lineage's name is written: lineage `ship` gives `components.schemas.ship`.
-- A definition declared in the schema, `#Point`, becomes its own entry, `components.schemas.Point`. A field whose value is the definition holds `$ref: "#/components/schemas/Point"` instead of the definition's contents.
+- A definition declared in the schema, `#Point`, becomes its own entry, `components.schemas.Point`. A field whose value is the definition has `$ref: "#/components/schemas/Point"` instead of the definition's contents.
 - `required` lists every field that is not optional, in declaration order. This includes fields that have a default.
 - An optional field, `name?: T`, appears under `properties` and not under `required`.
 - A default, `*v`, becomes `default: v`.
@@ -108,7 +108,7 @@ The command prints the document to stdout, with no trailing newline. An unrecogn
 - OpenAPI 3.0 only.
 - A schema that refers to a definition it declares fails to generate, with `Lineage: field not found: schemas`, when the lineage is in the authoring form or in a normal-form file that does not import `github.com/sdboyer/thema`. A normal-form file that imports thema and embeds `thema.Lineage` generates as described above.
 - Closed structs are not marked closed. Generated object schemas accept fields the CUE schema rejects.
-- A fixed-length list, `[A, B]`, becomes `items` holding a list of schemas. OpenAPI 3.0 requires `items` to be a single schema.
+- A fixed-length list, `[A, B]`, becomes `items` containing a list of schemas. OpenAPI 3.0 requires `items` to be a single schema.
 - `null` alone, or `null` in a disjunction of more than one other type, becomes `nullable: true` on a schema that has no `type`. OpenAPI 3.0 ignores `nullable` without `type`.
 - A construct CUE's OpenAPI encoder cannot express fails the generation. The playground reports it as `E0701`.
 
@@ -129,7 +129,7 @@ Generates a JSON Schema (draft 2020-12) of the schema, unified with the lineage'
 - A field, list element or pattern value whose CUE value has a concrete default has a `default` keyword: `size: *"medium" | ...` gives `"default": "medium"`, and `[...T]` gives `"default": []`.
 - A disjunction of concrete values, `"a" | "b"`, becomes `enum`, in declaration order, with no `type`. A single concrete value becomes `const`.
 - A disjunction of types, `string | int`, becomes `anyOf`. `T | null` becomes `anyOf` with a `{"type": "null"}` branch.
-- Openness is as `thema data validate` reads it: a struct rejects fields it does not declare, `additionalProperties: false`, unless its author wrote `...` in it, `additionalProperties: true`. This holds for the schema itself, nested structs, list elements, pattern values and definitions alike. The JSON Schema accepts exactly the data validation accepts.
+- Openness is as `thema data validate` reads it: a struct rejects fields it does not declare, `additionalProperties: false`, unless its author wrote `...` in it, `additionalProperties: true`. This applies to the schema itself, nested structs, list elements, pattern values and definitions alike. The JSON Schema accepts exactly the data validation accepts.
 - A pattern constraint, `[string]: T`, becomes `additionalProperties: T`.
 - `[...T]` becomes `type: array` with `items: T`. A fixed-length list, `[A, B]`, becomes `prefixItems` with `minItems` and `maxItems`.
 - Bounds become `minimum`, `maximum`, `exclusiveMinimum` and `exclusiveMaximum`; `int32` and the other sized types become their bounds. `strings.MinRunes(n)` and similar validators become `minLength` and their counterparts. `bytes` becomes `type: string` with `contentEncoding: base64`. `_` becomes `true`.
@@ -190,7 +190,7 @@ Output, trailing newline and unrecognized formats behave as for OpenAPI.
 
 ## TypeScript
 
-Generates a TypeScript interface for the schema, and a constant holding the defaults of its top-level fields.
+Generates a TypeScript interface for the schema, and a constant containing the defaults of its top-level fields.
 
 **Takes**
 
@@ -200,7 +200,7 @@ Generates a TypeScript interface for the schema, and a constant holding the defa
 **Output**
 
 - `export interface <Name>`, where `<Name>` is the lineage's name with its first letter in upper case: lineage `ship` gives `Ship`.
-- `export const default<Name>: Partial<<Name>>`, holding the default of each top-level field that has one. It is omitted when no top-level field has a default. A `[...T]` field has the default `[]`. Defaults of nested fields are not included.
+- `export const default<Name>: Partial<<Name>>`, containing the default of each top-level field that has one. It is omitted when no top-level field has a default. A `[...T]` field has the default `[]`. Defaults of nested fields are not included.
 - The interface's fields are sorted by name. Fields of a nested struct are written inline, as an object type, in declaration order.
 - An optional field, `name?: T`, becomes `name?: T`.
 - A disjunction of concrete strings becomes a parenthesized union of string literals, in declaration order. The default is not marked in the type; it appears in `default<Name>`.
@@ -259,7 +259,7 @@ Generates Go types that a schema's instances can be decoded into with `encoding/
 
 - A file `types.go` for each schema. For every schema in the lineage, version `X.Y`'s file is `vX_Y/types.go`, in package `vX_Y`. For one schema, it is `types.go`, in package `<name>`, the lineage's name in lower case, or the name given with `--pkgname`. It begins `// Code generated by thema. DO NOT EDIT.` and imports nothing, unless a field refers to `time.Time`.
 - The schema becomes `type <Name> struct`, where `<Name>` is the lineage's name with its first letter in upper case: `Ship` for `ship`, in every version's package.
-- A nested struct, a list element that is a struct and a pattern value that is a struct each become a named struct type, named after the type that holds it and the field's name: `owner: {...}` in `Ship` gives `ShipOwner`, `[...{...}]` adds `Item`, and `[string]: {...}` adds `Value`.
+- A nested struct, a list element that is a struct and a pattern value that is a struct each become a named struct type, named after the type that contains it and the field's name: `owner: {...}` in `Ship` gives `ShipOwner`, `[...{...}]` adds `Item`, and `[string]: {...}` adds `Value`.
 - A definition the schema declares and refers to, `#Point`, becomes one named type, `ShipPoint`, wherever it is used.
 - A disjunction of concrete strings, `"a" | "b"`, becomes a named string type with a typed constant for each value, in declaration order: `size: "small" | ...` gives `type ShipSize string` and `ShipSizeSmall ShipSize = "small"`.
 - An optional field, `name?: T`, is a pointer, `*T`, unless `T` is already nil-able (a slice, map or `any`), and its json tag has `omitzero`. A required field, `name!: T`, and a regular field are `T`.
@@ -327,7 +327,7 @@ Without `-o`, the command prints the files to stdout as a [txtar](https://pkg.go
 - A struct with both fields and a pattern constraint becomes a struct of its fields; the pattern is dropped.
 - A fixed-length list, `[A, B]`, becomes `[]any`.
 - Closed and open structs are generated the same way; `...` adds nothing.
-- The json tag cannot hold a field name containing `"`, `,`, `` ` ``, `\` or a newline; such a field is left out, with a comment saying so.
+- The json tag cannot express a field name containing `"`, `,`, `` ` ``, `\` or a newline; such a field is left out, with a comment saying so.
 - Defaults are not applied when decoding, and constraints are not checked. Validate data with the lineage before or after decoding it.
 
 ## Go

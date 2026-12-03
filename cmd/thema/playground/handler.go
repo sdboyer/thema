@@ -11,10 +11,10 @@ import (
 )
 
 // Handler serves a bundle. thema.wasm goes out compressed when the client
-// accepts gzip and the bundle holds thema.wasm.gz, always as application/wasm
-// (which WebAssembly.instantiateStreaming requires), with the digest from
-// MANIFEST.json as its ETag. A path with no file extension that the bundle
-// does not hold is the frontend's to route, and gets index.html.
+// accepts gzip and the bundle contains thema.wasm.gz, always as
+// application/wasm (which WebAssembly.instantiateStreaming requires), with the
+// digest from MANIFEST.json as its ETag. A path with no file extension that
+// the bundle does not contain is the frontend's to route, and gets index.html.
 func Handler(bundle fs.FS) http.Handler {
 	var m Manifest
 	if b, err := fs.ReadFile(bundle, "MANIFEST.json"); err == nil {

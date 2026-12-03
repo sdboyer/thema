@@ -28,7 +28,7 @@ type vocab struct {
 }
 
 // param is the name the author gives an instance of ver, one end of a's
-// lens, in it: self for the newer version, whose file holds the lens, and
+// lens, in it: self for the newer version, whose file contains the lens, and
 // prev for the older.
 func (v vocab) param(a diag.Address, ver diag.Version) string {
 	newer := a.To
@@ -234,7 +234,7 @@ func historyMismatch(res compat.Result, prev, curr *version) *diag.Error {
 			}
 			b.Note(f.Pos, subject+" "+f.Detail)
 			if f.ViaResidual {
-				b.Notef(token.NoPos, "%s does not declare %s by name, but accepts it through ... or a pattern, so an instance may already hold any value there", prev.name(), f.Claimed)
+				b.Notef(token.NoPos, "%s does not declare %s by name, but accepts it through ... or a pattern, so an instance may already have any value there", prev.name(), f.Claimed)
 			}
 		}
 	}

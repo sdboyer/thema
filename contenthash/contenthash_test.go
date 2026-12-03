@@ -118,7 +118,7 @@ lenses: {}
 	}
 }
 
-// A value that holds an error has no canonical form.
+// A value that contains an error has no canonical form.
 func TestOfError(t *testing.T) {
 	v := cuecontext.New().CompileString(`{a: 1 & 2}`)
 	if _, err := contenthash.Of(v); err == nil {

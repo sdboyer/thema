@@ -1,5 +1,5 @@
 # Two arms at a disjunctive target writing different alternatives under
-# patterns that can hold together: the structs unify into an instance of
+# patterns that can be true together: the structs unify into an instance of
 # neither, though they share no field.
 -- source.cue --
 p: bool

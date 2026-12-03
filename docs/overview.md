@@ -27,7 +27,7 @@ These logical components are deeply interlinked as illustrated below. The first 
 
 ![Abstract Lineage](lineage-structure.png)
 
-Lenses forward within a sequence are implicit, because that's precisely what backward compatibility means: instances of old schema remain valid with respect to newer schema, without the need for translation. The reverse doesn't hold - a newer schema may add fields an older one lacks - so every schema needs an explicit lens back to its predecessor, even within a sequence.
+Lenses forward within a sequence are implicit, because that's precisely what backward compatibility means: instances of old schema remain valid with respect to newer schema, without the need for translation. The reverse isn't true - a newer schema may add fields an older one lacks - so every schema needs an explicit lens back to its predecessor, even within a sequence.
 
 The remaining two concepts - instance and lacuna - are most easily understood in the context of a program performing operations on a lineage. Beyond that, it's useful to review concrete examples, either via the [Lineage authoring tutorial](authoring.md) or by looking at the [exemplars](https://github.com/sdboyer/thema/tree/main/exemplars).
 

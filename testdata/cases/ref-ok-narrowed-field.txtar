@@ -1,4 +1,4 @@
-# a lineage narrowed through a field that holds the narrowing: the field
+# a lineage narrowed through a field that contains the narrowing: the field
 # declares no schemas, so what it unifies in narrows the lineage as a struct
 # written at the use does
 #issue: 238

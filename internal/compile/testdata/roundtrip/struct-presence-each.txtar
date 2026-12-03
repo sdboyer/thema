@@ -1,6 +1,6 @@
 Inside an _each body, a struct filled from inside and outside an optional
 struct of the element is written only where every field it requires is
-satisfied, per element. A value it would have held raises no lacuna: the
+satisfied, per element. A value it would have contained raises no lacuna: the
 lens refers to it.
 -- ship/history/0.0.thema --
 Schema: {

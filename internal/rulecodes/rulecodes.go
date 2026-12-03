@@ -1,7 +1,7 @@
 // Package rulecodes maps the rules of the compatibility checker and the
 // totality checker to their diagnostic codes. Both checkers' rules are stable
 // identifiers of their own (docs/invariants.md); each rule has one code, and
-// the lockstep tests in the thema root hold the two in step. Binding and
+// the lockstep tests in the thema root keep the two in step. Binding and
 // compiling both report checker findings, so the maps live where both reach.
 package rulecodes
 

@@ -50,7 +50,7 @@ func extractDocs(t *testing.T) map[string][]byte {
 			if !strings.HasPrefix(f.Name, "out/encoding/openapi/") {
 				continue
 			}
-			// A section holds a document per version, each after a
+			// A section contains a document per version, each after a
 			// "== <version>.json" line, which may follow the previous
 			// document's closing brace on its line.
 			data := string(f.Data)
@@ -69,7 +69,7 @@ func extractDocs(t *testing.T) map[string][]byte {
 		t.Fatal(err)
 	}
 	if len(docs) < 20 {
-		t.Fatalf("found %d OpenAPI documents, which is fewer than testdata holds", len(docs))
+		t.Fatalf("found %d OpenAPI documents, which is fewer than testdata contains", len(docs))
 	}
 	return docs
 }
@@ -88,9 +88,9 @@ func formatFile(t *testing.T, f *ast.File) []byte {
 // for every OpenAPI document in testdata and under each config: the fork
 // changes nothing else, including the spellings that hang on the language
 // version's experiments, which it hard-codes. (It writes U+FEFF in a
-// comment as U+2060, which no document here holds; see TestCommentBOM.)
+// comment as U+2060, which no document here contains; see TestCommentBOM.)
 // Extract's output parses as it is, attributes included, and the fixtures
-// hold some.
+// contain some.
 func TestExtractMatchesUpstream(t *testing.T) {
 	cfgs := map[string]*ExtractConfig{
 		"nilcfg": nil,
@@ -146,8 +146,8 @@ func TestExtractMatchesUpstream(t *testing.T) {
 const fromOpenAPI, fromJSONSchema = "openapi", "jsonschema"
 
 // TestCommentEveryRune checks that Extract's output parses whichever rune
-// the text it writes into a comment holds: a title or description, in an
-// OpenAPI document and in a JSON Schema, holding any ASCII rune or the
+// the text it writes into a comment contains: a title or description, in an
+// OpenAPI document and in a JSON Schema, containing any ASCII rune or the
 // others JSON or CUE treat specially. NUL is TestKnownGaps' (#368).
 func TestCommentEveryRune(t *testing.T) {
 	var runes []rune
@@ -193,7 +193,7 @@ func TestCommentEveryRune(t *testing.T) {
 	}
 }
 
-// TestCommentBOM checks that text holding U+FEFF, which Extract writes into
+// TestCommentBOM checks that text containing U+FEFF, which Extract writes into
 // a comment, is written with U+2060 in its place, so that the output parses.
 // CUE's scanner refuses U+FEFF anywhere but at the start of a file, and a
 // comment has no escapes.
@@ -248,7 +248,7 @@ func TestCommentBOM(t *testing.T) {
 			}, nil)
 			all := strings.Join(texts, "\n")
 			if strings.Contains(all, bom) {
-				t.Errorf("comments %q hold U+FEFF", all)
+				t.Errorf("comments %q contain U+FEFF", all)
 			}
 			for _, w := range c.want {
 				if !strings.Contains(all, w) {
@@ -276,7 +276,7 @@ func TestCommentBOM(t *testing.T) {
 // TestKnownGaps: what Extract does wrong today, each case naming the issue
 // it waits on.
 func TestKnownGaps(t *testing.T) {
-	// A description holding NUL is written raw into a doc comment, which
+	// A description containing NUL is written raw into a doc comment, which
 	// CUE's scanner refuses, so the output doesn't parse. A comment has no
 	// escapes, so a fix changes the text or refuses it (#368).
 	t.Run("NUL in a description", func(t *testing.T) {

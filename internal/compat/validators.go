@@ -14,7 +14,7 @@ type validatorRule struct {
 	implied func(newArgs, oldArgs []cue.Value) bool
 }
 
-// validatorTable holds the builtins the checker has rules for. Every entry
+// validatorTable records the builtins the checker has rules for. Every entry
 // restricts the values it is applied to, so adding one narrows.
 var validatorTable = map[string]validatorRule{
 	// Lower bounds: new's bound must not exceed old's.
@@ -105,7 +105,7 @@ func str(args []cue.Value) (string, bool) {
 }
 
 // strArg lifts a relation on strings to a rule: the new call is implied when
-// carries(prior, next) holds for the two string arguments.
+// carries(prior, next) is true for the two string arguments.
 func strArg(carries func(prior, next string) bool) func(newArgs, oldArgs []cue.Value) bool {
 	return func(newArgs, oldArgs []cue.Value) bool {
 		n, ok1 := str(newArgs)

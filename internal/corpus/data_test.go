@@ -38,9 +38,9 @@ import (
 // in the authoring form, and each of its inputs (data/*.json) a case, which
 // every suite takes from JSON to the Go type generated for the schema at
 // #version. Every suite must give the verdict docs/translation.md gives
-// ("What an instance may hold"), and a Go value that holds what the instance
-// does. testdata/data/README.md says how to add a case and how to read a
-// failure.
+// ("What an instance may contain"), and a Go value that contains what the
+// instance does. testdata/data/README.md says how to add a case and how to
+// read a failure.
 func TestData(t *testing.T) {
 	Corpus{Dir: dataDir, Root: repoRoot, Layout: dataLayout, Op: diag.OpValidate, Suites: dataSuites, Check: checkVersion}.Run(t)
 }
@@ -59,7 +59,7 @@ const (
 	// repoRoot is the repository's root, from this package's directory.
 	repoRoot = "../.."
 	dataDir  = repoRoot + "/testdata/data"
-	// dataTypesDir holds the Go types generated for each archive.
+	// dataTypesDir contains the Go types generated for each archive.
 	dataTypesDir = "datatypes"
 )
 
@@ -105,10 +105,10 @@ func notJSON(file string, err error) error {
 // its section records, once it is checked against the reference value: the
 // instance, which is data unified with the schema closed as Validate closes
 // it, every default filled, decoded onto a new value of the type by name,
-// exactly as each field's tag gives it, and with each number the type holds
+// exactly as each field's tag gives it, and with each number the type stores
 // as any as [datatypes.Number] says. A Go value that differs has lost or
-// changed what the instance holds, of what the type has a place for, and the
-// suite's result is wrong ([Wrong]).
+// changed what the instance contains, of what the type has a place for, and
+// the suite's result is wrong ([Wrong]).
 func valueLine(t testing.TB, sch thema.Schema, data cue.Value, typed datatypes.Typed, v any) (string, error) {
 	t.Helper()
 	got, err := json.Marshal(v)
@@ -186,7 +186,7 @@ func schemaAt(c *Case) (thema.Schema, error) {
 	return lin.Schema(v)
 }
 
-// lineageDir is the directory of c's archive that holds the lineage's
+// lineageDir is the directory of c's archive that contains the lineage's
 // authoring files: the one directory with a history/ of .thema files.
 func lineageDir(c *Case) (string, error) {
 	var dirs []string
@@ -198,7 +198,7 @@ func lineageDir(c *Case) (string, error) {
 		}
 	}
 	if len(dirs) != 1 {
-		return "", fmt.Errorf("the archive must hold one lineage, as <name>/history/<version>.thema; it holds %d", len(dirs))
+		return "", fmt.Errorf("the archive must contain one lineage, as <name>/history/<version>.thema; it contains %d", len(dirs))
 	}
 	return dirs[0], nil
 }
@@ -207,7 +207,7 @@ func lineageDir(c *Case) (string, error) {
 // name: the name without its dashes, so that it is an identifier.
 func dataTypesPackage(archive string) string { return strings.ReplaceAll(archive, "-", "") }
 
-// TestDataTypes checks that internal/corpus/datatypes holds the Go types
+// TestDataTypes checks that internal/corpus/datatypes contains the Go types
 // SchemaTypes generates for the schema at #version of each archive of the
 // data corpus, and the registry that binds them; THEMA_UPDATE_GOLDEN=1
 // rewrites them. When an archive can't be generated, nothing else is
@@ -253,7 +253,7 @@ func TestDataTypes(t *testing.T) {
 }
 
 // generateDataTypes generates the Go package for the archive at p, as the
-// files it holds, by their paths under datatypes, given the packages of the
+// files it contains, by their paths under datatypes, given the packages of the
 // archives before it.
 func generateDataTypes(p string, before []dataPackage) (dataPackage, map[string]string, error) {
 	a, err := ReadArchive(p, dataLayout)

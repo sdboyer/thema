@@ -1,7 +1,7 @@
 A minor version widens a required field from a single value to a disjunction
 containing it (#153): every 0.0 instance is a 0.1 instance. Going backward the
 new alternative has no equivalent, so the BackwardLens writes the one value
-0.0 accepts, with a lacuna where 0.1 held the other; a derived copy would not
+0.0 accepts, with a lacuna where 0.1 had the other; a derived copy would not
 be total.
 -- ship/history/0.0.thema --
 Schema: {

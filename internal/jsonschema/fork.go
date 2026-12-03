@@ -14,7 +14,7 @@
 
 package jsonschema
 
-// This file holds what replaces the packages under cuelang.org/go/internal
+// This file contains what replaces the packages under cuelang.org/go/internal
 // that upstream imports, which Go forbids importing from another module, and
 // what the decoder uses from upstream's encoder files, which are not copied.
 
@@ -42,7 +42,7 @@ var jsonSchemaTypeKinds = map[string]cue.Kind{
 }
 
 // targetExperiments stands in for cuelang.org/go/internal/cueexperiment.File,
-// holding the two experiments the decoder reads.
+// with the two experiments the decoder reads.
 type targetExperiments struct {
 	AliasV2   bool
 	StructCmp bool
@@ -54,9 +54,9 @@ type targetExperiments struct {
 // The empty version is the current one, v0.18.0 at cuelang.org/go
 // v0.18.0-rc.3 (cueversion.LanguageVersion), at which StructCmp (stable from
 // v0.15.0) and AliasV2 (stable from v0.18.0) are both on. They are hard-coded
-// so that the output stays the same as upstream's, but for comments holding
-// U+FEFF (NewComment); the differential tests, here and in encoding/openapi,
-// fail if they drift.
+// so that the output stays the same as upstream's, but for comments
+// containing U+FEFF (NewComment); the differential tests, here and in
+// encoding/openapi, fail if they drift.
 var currentExperiments = &targetExperiments{
 	AliasV2:   true,
 	StructCmp: true,

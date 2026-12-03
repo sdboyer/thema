@@ -1,8 +1,8 @@
 #op: cli
 #args: lineage init empty -l ship
 `thema lineage init` creates a new lineage, and never overwrites one: the
-directory it would write the new lineage's tip.thema in already holds version
-files, here the tip and history of the lineage ship.
+directory it would write the new lineage's tip.thema in already contains
+version files, here the tip and history of the lineage ship.
 -- ship/history/0.0.thema --
 Schema: {
 	name: string
@@ -17,9 +17,9 @@ Schema: {
     {
       "code": "E0623",
       "severity": "error",
-      "headline": "ship already holds a lineage's version files",
+      "headline": "ship already contains a lineage's version files",
       "help": [
-        "init creates a new lineage and never overwrites one: give -l a directory that holds no version files"
+        "init creates a new lineage and never overwrites one: give -l a directory that contains no version files"
       ]
     }
   ],
@@ -30,6 +30,6 @@ Schema: {
   }
 }
 -- out/text --
-error[E0623]: ship already holds a lineage's version files
+error[E0623]: ship already contains a lineage's version files
   |
-  = help: init creates a new lineage and never overwrites one: give -l a directory that holds no version files
+  = help: init creates a new lineage and never overwrites one: give -l a directory that contains no version files

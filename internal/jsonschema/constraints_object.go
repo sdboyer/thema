@@ -593,7 +593,7 @@ func constraintProperties(key string, n cue.Value, s *state) {
 			// field or doc comment will cause a new section.
 			ast.SetRelPos(ast.Comments(f)[0], token.NewSection)
 		}
-		// thema: at is the property's first field, which holds its
+		// thema: at is the property's first field, which has its
 		// attributes: f, or for a deprecated struct the field addTag adds.
 		at := f
 		if state.deprecated {

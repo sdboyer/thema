@@ -30,9 +30,9 @@ type baseLineage struct {
 	// original raw input cue.Value containing lineage definition
 	raw cue.Value
 
-	// orig is the value at the path the lineage was bound from, as it is held
+	// orig is the value at the path the lineage was bound from, as it appears
 	// there. Its version IDs are computed from it: raw unifies the lineage's
-	// conjuncts other than thema.Lineage again, and for a lineage held in a
+	// conjuncts other than thema.Lineage again, and for a lineage in a
 	// definition that unification is closed as a whole, hiding where the
 	// author declared the lineage.
 	orig cue.Value
@@ -49,7 +49,7 @@ type baseLineage struct {
 	// vocab renders diagnostics about this lineage in the author's terms
 	vocab diag.Vocabulary
 
-	// programs holds the program of each lens, built when the lens was proven
+	// programs stores the program of each lens, built when the lens was proven
 	// total. programErr says why a proven lens has no program. LensPrograms
 	// reads both.
 	programs   lensir.Programs

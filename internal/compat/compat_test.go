@@ -16,10 +16,10 @@ import (
 	"github.com/sdboyer/thema/internal/envvars"
 )
 
-// outFile is the archive section holding the recorded output.
+// outFile is the archive section containing the recorded output.
 const outFile = "out"
 
-// TestVerdicts runs the corpus in testdata/*.txtar: each archive holds an
+// TestVerdicts runs the corpus in testdata/*.txtar: each archive contains an
 // old.cue and a new.cue, both schemas written as a file's top-level fields, and
 // records in out the verdict of [Check] and its findings. The archive comment
 // says what the case exercises and which rule it belongs to.

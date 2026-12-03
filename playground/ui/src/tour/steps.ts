@@ -1,7 +1,7 @@
 // The tour: a walk through what thema does, on one lineage, as steps a
 // reader follows by hand in the playground. Text in `backticks` is code.
 //
-// Each step's claims about thema's answers are held to by steps.wasm.test.ts,
+// Each step's claims about thema's answers are checked by steps.wasm.test.ts,
 // against the real thema: the data to paste, the codes named, and the
 // results shown.
 import type { Topic } from "@sdboyer/thema-ui";
@@ -174,7 +174,7 @@ export const defaultShip: Partial<Ship> = {
     id: "forms",
     title: "Two forms",
     about:
-      "The version files are the authoring form, written for people. thema compiles them to the normal form, one CUE file holding every schema and every lens, which is what every thema tool reads.",
+      "The version files are the authoring form, written for people. thema compiles them to the normal form, one CUE file containing every schema and every lens, which is what every thema tool reads.",
     todo: ["Click Show as normal form, and back with Show as version files. The normal form tab below shows it too."],
     see: "The same lineage, with what thema implied written out: the copies, the lens back from the tip, and the lacunas it derived. The tip is in it as 2.0, the version it cuts as.",
     doc: "forms",

@@ -10,10 +10,10 @@ import (
 	"github.com/sdboyer/thema/diag"
 )
 
-// heldIDSrc holds the lineages _lenses, with a lens on each edge, and _single,
-// with one version and no lenses, as the normal form writes it, bare and in
-// each of the ways a framework holds lineages in definitions.
-const heldIDSrc = `
+// enclosedIDSrc contains the lineages _lenses, with a lens on each edge, and
+// _single, with one version and no lenses, as the normal form writes it, bare
+// and in each of the ways a framework puts lineages in definitions.
+const enclosedIDSrc = `
 _lenses: {
 	name: "q"
 	schemas: {
@@ -57,7 +57,7 @@ beside: lenses: #Beside & {lineages: q: _lenses}
 beside: single: #Beside & {lineages: q: _single}
 beside: backward: #Beside & {lineages: q: _backward}
 
-// A framework's shape: operations name lineages a definition holds, and
+// A framework's shape: operations name lineages a definition contains, and
 // reach them through a reference.
 #Framework: {
 	name!: string
@@ -73,12 +73,12 @@ framework: lenses: #Framework & {name: "x", #lineages: q: _lenses, operations: g
 framework: single: #Framework & {name: "x", #lineages: q: _single, operations: get: use: body: "q"}
 `
 
-// A lineage's version IDs are the lineage's, whatever holds it: held in a
+// A lineage's version IDs are the lineage's, whatever encloses it: in a
 // definition, they are the IDs it has bare, and a check that it only appends
 // passes between the two.
 func TestVersionIDIndependentOfHolder(t *testing.T) {
 	rt := NewRuntime(cuecontext.New())
-	root := loadLineageRoot(t, rt.Context(), heldIDSrc)
+	root := loadLineageRoot(t, rt.Context(), enclosedIDSrc)
 	bind := func(path string) Lineage {
 		t.Helper()
 		lin, err := BindLineage(root, cue.ParsePath(path), rt)
@@ -96,13 +96,13 @@ func TestVersionIDIndependentOfHolder(t *testing.T) {
 				"framework." + name + ".operations.get.body",
 			} {
 				t.Run(path, func(t *testing.T) {
-					held := bind(path)
+					enclosed := bind(path)
 					for sch := bare.First(); sch != nil; sch = sch.Successor() {
 						want, err := sch.ID()
 						if err != nil {
 							t.Fatal(err)
 						}
-						got, err := SchemaP(held, sch.Version()).ID()
+						got, err := SchemaP(enclosed, sch.Version()).ID()
 						if err != nil {
 							t.Errorf("%s: %v", sch.Version(), diag.Diagnostics(err))
 							continue
@@ -111,8 +111,8 @@ func TestVersionIDIndependentOfHolder(t *testing.T) {
 							t.Errorf("%s: ID %s, want the bare lineage's, %s", sch.Version(), got, want)
 						}
 					}
-					if err := CheckAppendOnly(bare, held); err != nil {
-						t.Errorf("held, the bare lineage doesn't only append: %v", diag.Diagnostics(err))
+					if err := CheckAppendOnly(bare, enclosed); err != nil {
+						t.Errorf("in a definition, the bare lineage doesn't only append: %v", diag.Diagnostics(err))
 					}
 				})
 			}
@@ -120,20 +120,21 @@ func TestVersionIDIndependentOfHolder(t *testing.T) {
 	}
 }
 
-// Held, a lineage whose lens changed is reported for that lens alone.
-func TestCheckAppendOnlyHeldLensChanged(t *testing.T) {
+// In a definition, a lineage whose lens changed is reported for that lens
+// alone.
+func TestCheckAppendOnlyEnclosedLensChanged(t *testing.T) {
 	rt := NewRuntime(cuecontext.New())
-	root := loadLineageRoot(t, rt.Context(), heldIDSrc)
+	root := loadLineageRoot(t, rt.Context(), enclosedIDSrc)
 	bare, err := BindLineage(root, cue.ParsePath("bare.lenses"), rt)
 	if err != nil {
 		t.Fatal(err)
 	}
-	held, err := BindLineage(root, cue.ParsePath("beside.backward.lineages.q"), rt)
+	enclosed, err := BindLineage(root, cue.ParsePath("beside.backward.lineages.q"), rt)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var got []string
-	for _, d := range diag.Diagnostics(CheckAppendOnly(bare, held)) {
+	for _, d := range diag.Diagnostics(CheckAppendOnly(bare, enclosed)) {
 		got = append(got, string(d.Code)+" "+d.Headline)
 	}
 	want := []string{"E0251 immutability violation: lens v1.0->v0.0 is not as published"}

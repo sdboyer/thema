@@ -2,7 +2,7 @@
 #args: serve playground --examples lineages --export site
 A directory of lineages offers the playground the ones with an example.cue
 beside their version files, and a directory with none offers nothing, which
-is a mistake: the notes list the lineages it holds without one.
+is a mistake: the notes list the lineages in it without one.
 -- lineages/wip/draft/history/0.0.thema --
 Schema: {
 	x: int
@@ -17,10 +17,10 @@ Schema: {
     {
       "code": "E0622",
       "severity": "error",
-      "headline": "lineages holds no example",
+      "headline": "lineages contains no example",
       "notes": [
         {
-          "label": "lineages/wip/draft holds a lineage but no example.cue"
+          "label": "lineages/wip/draft contains a lineage but no example.cue"
         }
       ],
       "help": [
@@ -35,7 +35,7 @@ Schema: {
   }
 }
 -- out/text --
-error[E0622]: lineages holds no example
+error[E0622]: lineages contains no example
   |
-  = note: lineages/wip/draft holds a lineage but no example.cue
+  = note: lineages/wip/draft contains a lineage but no example.cue
   = help: an example is a lineage's directory of version files with an example.cue beside them

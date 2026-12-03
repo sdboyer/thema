@@ -7,8 +7,8 @@ import { HighlightStyle } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 
-// The token colors, each a --syn-* variable in style.css. A test holds every
-// one to readable contrast against the editor's background in both schemes.
+// The token colors, each a --syn-* variable in style.css. A test checks every
+// one for readable contrast against the editor's background in both schemes.
 export const tokenColors = {
   keyword: [t.keyword, t.controlKeyword, t.moduleKeyword, t.operatorKeyword],
   string: [t.string, t.special(t.string), t.regexp, t.escape],

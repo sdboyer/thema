@@ -1,4 +1,4 @@
-// Package diagtest holds the checks every corpus of diagnostics is run
+// Package diagtest contains the checks every corpus of diagnostics is run
 // through: the authoring principles in package diag's documentation, as code.
 package diagtest
 

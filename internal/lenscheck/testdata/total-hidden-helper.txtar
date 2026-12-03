@@ -1,4 +1,4 @@
-# A field that refers to a hidden helper holds what the helper holds.
+# A field that refers to a hidden helper has the helper's value.
 -- source.cue --
 a: string
 -- target.cue --

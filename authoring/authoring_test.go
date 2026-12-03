@@ -95,8 +95,8 @@ const (
 )
 
 // A tip whose edge lacks a lens, compiled on the development path, built,
-// and unified with a joinSchema in an enclosing struct, binds as that struct
-// holds it: provisional at the version the tip cuts as, and with the
+// and unified with a joinSchema in an enclosing struct, binds as it appears
+// in that struct: provisional at the version the tip cuts as, and with the
 // joinSchema applied (#255).
 func TestBindDevelopmentValue(t *testing.T) {
 	ctx := cuecontext.New()
@@ -397,7 +397,7 @@ func TestHistoryAt(t *testing.T) {
 
 	t.Run("a history/ with no versions", func(t *testing.T) {
 		// Only version files make a history: the directory a tool left
-		// behind, or one holding another file, is not one.
+		// behind, or one containing another file, is not one.
 		fsys := fstest.MapFS{dir + "/history/README": {Data: []byte("moved\n")}}
 		maps.Copy(fsys, split)
 		if _, files, err := authoring.Load(fsys, dir, opts...); err != nil || len(files) != 3 {

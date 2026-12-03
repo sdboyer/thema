@@ -224,7 +224,7 @@ func TestExtractNoExtensions(t *testing.T) {
 	}
 }
 
-// numbersEqual compares two JSON numbers by value, as the attribute holds a
+// numbersEqual compares two JSON numbers by value, as the attribute records a
 // number as CUE writes it (1.5E-7 for 1.5e-7).
 var numbersEqual = cmp.Comparer(func(a, b json.Number) bool {
 	x, okx := new(big.Rat).SetString(string(a))
@@ -388,9 +388,9 @@ func oneProperty(kw map[string]any) map[string]any {
 	}
 }
 
-// TestExtensionsEveryRune checks that a key or value holding any of the
+// TestExtensionsEveryRune checks that a key or value containing any of the
 // runes JSON and CUE treat specially round-trips: Extract's output parses,
-// and Extensions reads back exactly what the document held. CUE's scanner
+// and Extensions reads back exactly what the document contained. CUE's scanner
 // refuses U+FEFF anywhere but at the start of a file, and JSON leaves it
 // unescaped. Each document is read both as JSON is, through CUE's JSON
 // decoder, and as YAML is, encoded from Go values.
@@ -404,7 +404,7 @@ func TestExtensionsEveryRune(t *testing.T) {
 		s := "a" + string(r) + "b"
 		doc := oneProperty(map[string]any{"x-v": s, "x-" + s: 1})
 		// CUE's JSON decoder refuses a raw U+FEFF, as its scanner does,
-		// and reads the escape \ufeff, as a JSON document can hold it.
+		// and reads the escape \ufeff, as a JSON document can contain it.
 		b, err := json.Marshal(doc)
 		if err != nil {
 			t.Fatal(err)
@@ -447,7 +447,7 @@ func TestExtensionsEveryRune(t *testing.T) {
 }
 
 // TestExtractIncompleteExtension checks that an x- keyword whose value isn't
-// JSON, as a document written in CUE can hold, is refused on a property,
+// JSON, as a document written in CUE can contain, is refused on a property,
 // whose x- keywords are kept, and ignored anywhere else, as upstream ignores
 // it.
 func TestExtractIncompleteExtension(t *testing.T) {
@@ -495,7 +495,7 @@ func TestExtractIncompleteExtension(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := Extract(cuecontext.New().CompileString(doc("", `"x-b": `+v)), nil)
-			if err == nil || !strings.Contains(err.Error(), `cannot encode the value of "x-b" as JSON: it holds bytes`) {
+			if err == nil || !strings.Contains(err.Error(), `cannot encode the value of "x-b" as JSON: it contains bytes`) {
 				t.Errorf("a property's x- keyword %s: %v; want it refused", v, err)
 			}
 		})

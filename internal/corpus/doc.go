@@ -2,7 +2,7 @@
 // result against the verdict the spec gives.
 //
 // A corpus is a directory of txtar archives. An archive is one case, or, when
-// the corpus's [Layout] names inputs, one case for each input it holds. A
+// the corpus's [Layout] names inputs, one case for each input it contains. A
 // suite is one way of running the corpus's operation on a case: for the refs
 // corpus, of building, from the archive's files, the value passed to
 // BindLineage (written together in one package, composed with thema.Compose,
@@ -15,7 +15,7 @@
 //
 // # Archives
 //
-// The archive's comment holds directives, one per line, as "#key: value":
+// The archive's comment contains directives, one per line, as "#key: value":
 //
 //	#description: what the case is about, in one to three plain sentences.
 //	#expect: ok, or the set of codes the operation reports (E0141, or E0140 E0141).
@@ -35,7 +35,7 @@
 // it are what it produced, if anything (bind produces nothing); otherwise
 // each is one diagnostic, sorted, as "<code> <headline> @ <position>". A suite
 // whose operation succeeded but whose result is wrong, such as a value that
-// lost what its input holds, returns [Wrong]: its verdict is wrong, which
+// lost what its input contains, returns [Wrong]: its verdict is wrong, which
 // #expect never is, and its section records how the result is wrong. A cell
 // with that verdict is tagged #known as any other that disagrees.
 // Running with THEMA_UPDATE_GOLDEN=1 rewrites the out/ sections and nothing

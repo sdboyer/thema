@@ -1,4 +1,4 @@
-// Package playground holds the playground's web bundle for thema serve
+// Package playground contains the playground's web bundle for thema serve
 // playground: the frontend in playground/ui, built, and this thema's own
 // thema.wasm, wasm_exec.js and thema-fs.js, so that the playground served
 // always matches the CLI serving it.

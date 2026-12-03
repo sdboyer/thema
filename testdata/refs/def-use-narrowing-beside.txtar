@@ -1,4 +1,4 @@
-#description: A definition holds the lineage and narrows its joinSchema with #J, declared beside the use; the text declares only the schemas. This is #260's own case: a narrowing may refer outside the lineage.
+#description: A definition contains the lineage and narrows its joinSchema with #J, declared beside the use; the text declares only the schemas. This is #260's own case: a narrowing may refer outside the lineage.
 #expect: ok
 #spec: docs/invariants.md:162-176
 #at: lin.h

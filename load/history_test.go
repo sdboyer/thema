@@ -120,7 +120,7 @@ func TestHistoryAt(t *testing.T) {
 				opts []LineageOption
 				want diag.Code
 			}{
-				// The lineage's own directory still holds its history.
+				// The lineage's own directory still contains its history.
 				{"two histories", both, dir, []LineageOption{HistoryAt(hist)}, diag.E0629},
 				{"invalid HistoryAt", split(shipDir, dir), dir, []LineageOption{HistoryAt("../" + hist)}, diag.E0625},
 				// The lineage's directory is read before anything positions

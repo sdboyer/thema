@@ -113,7 +113,7 @@ func TestCommandLine(t *testing.T) {
 	})
 }
 
-// needsNoInput holds the leaves whose every input has a default, which run
+// needsNoInput records the leaves whose every input has a default, which run
 // with none given, and why each cannot be run that way here.
 var needsNoInput = map[string]string{
 	"thema lineage init empty": "it writes a new lineage in the working directory, named for it",

@@ -17,17 +17,17 @@ import (
 	"github.com/sdboyer/thema/internal/lensir"
 )
 
-// outFile is the archive section holding the recorded output, and irFile the
-// one holding the program built for a total lens (internal/lensir), as
+// outFile is the archive section containing the recorded output, and irFile
+// the one containing the program built for a total lens (internal/lensir), as
 // lensir.Print renders it.
 const (
 	outFile = "out"
 	irFile  = "ir"
 )
 
-// TestVerdicts runs the corpus in testdata/*.txtar: each archive holds a
+// TestVerdicts runs the corpus in testdata/*.txtar: each archive contains a
 // source.cue and a target.cue, both schemas written as a file's top-level
-// fields, and a lens.cue holding the lens (v0_0, v1_0, lacunas) as a file's
+// fields, and a lens.cue containing the lens (v0_0, v1_0, lacunas) as a file's
 // top-level fields, and records in out the verdict of [Check] and its findings.
 // A total lens's program is recorded in ir: the IR is a by-product of the
 // proof, so each proven form has its program here beside its verdict. The

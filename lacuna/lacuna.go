@@ -17,7 +17,7 @@ import (
 	"strconv"
 )
 
-// TranslationLacunas holds the lacunas emitted by a translation, step by step.
+// TranslationLacunas has the lacunas emitted by a translation, step by step.
 //
 // A translation between non-adjacent schemas passes through each intermediate
 // schema. Each step's lacunas are expressed in that step's terms: field paths

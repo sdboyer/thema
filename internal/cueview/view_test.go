@@ -32,9 +32,9 @@ var views = []struct {
 }
 
 // TestViewGoldens records what every view produces for each case in
-// testdata/*.txtar. Each archive's in.cue holds its cases as the fields of a
-// top-level cases struct; anything else in in.cue is scope the cases refer to.
-// The archive comment, and comments on the cases, say what is surprising.
+// testdata/*.txtar. Each archive's in.cue contains its cases as the fields of
+// a top-level cases struct; anything else in in.cue is scope the cases refer
+// to. The archive comment, and comments on the cases, say what is surprising.
 //
 // Set THEMA_UPDATE_GOLDEN=1 to rewrite the out/ sections, then review the diff:
 // a change here is a change in how CUE presents values, which code relying on
@@ -57,8 +57,8 @@ func TestViewGoldens(t *testing.T) {
 				}
 			}
 			v := cuecontext.New().CompileBytes(in, cue.Filename("in.cue"))
-			// Cases may deliberately hold errors, so only a missing cases struct (e.g.
-			// from a syntax error) fails the test.
+			// Cases may deliberately contain errors, so only a missing cases struct
+			// (e.g. from a syntax error) fails the test.
 			cases := v.LookupPath(cue.MakePath(cue.Str("cases")))
 			if !cases.Exists() {
 				t.Fatalf("no cases in in.cue: %v", v.Err())

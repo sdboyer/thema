@@ -3,7 +3,7 @@
 // and decompiles the normal form back. The form is described in
 // docs/authoring-form.md.
 //
-// A lineage's directory holds its tip, tip.thema, the version being worked
+// A lineage's directory contains its tip, tip.thema, the version being worked
 // on, and its frozen versions under history/. [Compile] reads the history
 // alone: what binds is what was cut. The development path, [CompileDevelopment]
 // and [BindDevelopment] (or [BindDevelopmentValue], for the lineage as part of
@@ -44,7 +44,7 @@ const (
 	// TipFile is the tip, at the top of the lineage's directory: the version
 	// being worked on. Its version is never written, but derived; see [Tip].
 	TipFile = compile.TipFile
-	// HistoryDir holds the frozen versions, each <major>.<minor>.thema.
+	// HistoryDir contains the frozen versions, each <major>.<minor>.thema.
 	HistoryDir = compile.HistoryDir
 	// TipName is the tip's name where a version's number would be: in
 	// messages, and in output that names versions, such as the CLI's JSON
@@ -195,7 +195,7 @@ func BindDevelopmentValue(rt *thema.Runtime, c *Compiled, root cue.Value, p cue.
 // cannot rename it, add or remove a version, or remove a lens.
 func compiledFrom(ctx *cue.Context, c *Compiled, v cue.Value) error {
 	cv := ctx.BuildFile(c.File)
-	const help = "bind the lineage that Compiled.File builds, as the larger value holds it"
+	const help = "bind the lineage that Compiled.File builds, as it appears in the larger value"
 	fail := func(format string, args ...any) error {
 		return diag.New(diag.E0626).Headlinef(format, args...).
 			Notef(token.NoPos, "the development path tolerates the lenses missing from the tip's edge because %s was compiled with them missing, so it binds only the lineage %s was compiled to", c.Name, c.Name).
@@ -298,7 +298,7 @@ func Decompile(lin cue.Value) (name string, files []File, err error) {
 }
 
 // NewTip returns the tip of a new lineage whose one version is schema:
-// tip.thema holding schema, in the layout [Format] gives it. A lineage of
+// tip.thema containing schema, in the layout [Format] gives it. A lineage of
 // that tip alone has an empty history, and its tip cuts as 0.0.
 func NewTip(schema cue.Value) (File, error) {
 	return compile.NewTip(schema)

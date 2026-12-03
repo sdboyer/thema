@@ -3,7 +3,7 @@ package gentest
 import "github.com/sdboyer/thema"
 
 // shapes exercises the schema constructs a lineage imported from an OpenAPI
-// document typically holds.
+// document typically has.
 shapes: thema.Lineage & {
 	name: "shapes"
 	schemas: {

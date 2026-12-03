@@ -171,7 +171,7 @@ func (w *walker) parsePattern(x ast.Expr) ([]pattern, bool) {
 							continue
 						}
 						// (p & c) != _|_ for a literal c is p == c: input is data,
-						// so the unification succeeds exactly when p holds c.
+						// so the unification succeeds exactly when p is c.
 						if lv, ok := w.literalValue(pair[1]); ok {
 							return []pattern{{root: w.from, kind: equality, path: p, neg: neg, lit: text(pair[1]), val: lv, safe: true}}, true
 						}
@@ -266,10 +266,10 @@ func (w *walker) constraintValue(x ast.Expr) (cue.Value, bool) {
 	return v, v.Err() == nil
 }
 
-// checkPatterns checks the patterns gs, applied where outer already hold: an
-// equality p == c tests a path that must be present (an absent operand is an
-// error, not false; the form (p & c) != _|_ is false there), and every tested
-// path must be declared.
+// checkPatterns checks the patterns gs, applied where outer are already true:
+// an equality p == c tests a path that must be present (an absent operand is
+// an error, not false; the form (p & c) != _|_ is false there), and every
+// tested path must be declared.
 func (w *walker) checkPatterns(gs, outer []pattern, subj string, pos token.Pos) {
 	for _, g := range gs {
 		if g.kind == opaque {
@@ -291,10 +291,10 @@ func (w *walker) checkPatterns(gs, outer []pattern, subj string, pos token.Pos) 
 		}
 		for _, b := range src.branches {
 			if b.IncompleteKind()&cue.FloatKind != 0 {
-				// CUE compares numbers by value: 5.0 == 5. The equality holds
-				// for a float the path may hold, and says nothing about its kind.
+				// CUE compares numbers by value: 5.0 == 5. The equality is true
+				// for a float the path may have, and says nothing about its kind.
 				w.add(Finding{Path: subj, Verdict: Unknown, Rule: RuleUnknownPattern,
-					Detail: fmt.Sprintf("is under the pattern %s, but %s may be a float, and CUE compares numbers by value (5.0 == 5), so the equality does not say what %s holds", g, w.inputRef(g.path), w.inputRef(g.path)), Help: fmt.Sprintf("test its type first: if (%s & int) != _|_", w.inputRef(g.path)), Pos: pos})
+					Detail: fmt.Sprintf("is under the pattern %s, but %s may be a float, and CUE compares numbers by value (5.0 == 5), so the equality does not say what %s is", g, w.inputRef(g.path), w.inputRef(g.path)), Help: fmt.Sprintf("test its type first: if (%s & int) != _|_", w.inputRef(g.path)), Pos: pos})
 				break
 			}
 		}
@@ -303,7 +303,7 @@ func (w *walker) checkPatterns(gs, outer []pattern, subj string, pos token.Pos) 
 
 // establishes reports whether gs establish that input path p is present: a
 // presence test, type test or equality (not negated) on p or a path beneath
-// it. An equality that holds compared a present value (an absent one is an
+// it. An equality that is true compared a present value (an absent one is an
 // error, or false in the (p & c) != _|_ form).
 func establishes(gs []pattern, p cue.Path) bool {
 	for _, g := range gs {
@@ -321,7 +321,7 @@ func establishes(gs []pattern, p cue.Path) bool {
 // with the type, a negated one drops the alternatives the type subsumes. An
 // alternative that may be a float is not fixed by an equality (checkPatterns
 // reports it). On a path beneath p, an alternative is kept where the pattern
-// can hold within it: where it declares the path and the pattern keeps some
+// can be true within it: where it declares the path and the pattern keeps some
 // alternative of the path there (a presence test, where it may be present; a
 // negated one, where it may be absent), or where it does not declare the path
 // and the pattern is negated. It returns the alternatives kept, each one's
@@ -383,9 +383,9 @@ func (w *walker) refine(branches []cue.Value, p cue.Path, gs []pattern) ([]cue.V
 				switch {
 				case !declared:
 					// The alternative has no such path: a pattern on it cannot
-					// hold (an equality is an error there, which checkPatterns
-					// reports; the other forms are false), and a negated one
-					// holds.
+					// be true (an equality is an error there, which
+					// checkPatterns reports; the other forms are false), and a
+					// negated one is.
 					if g.neg {
 						keep(i, b)
 					}
@@ -449,15 +449,15 @@ func (w *walker) childAlternatives(b cue.Value, rel cue.Path) (alts []cue.Value,
 	return alts, true, present
 }
 
-// guarded returns the conjuncts of x, read by subj, that are part of its value
-// where the patterns gs hold. A conjunct reached through arms (a reference
-// into a field written under if) is part of it only where the arms' patterns
-// hold: one whose patterns cannot hold together with gs is dropped (unless
-// every one is, when nothing is), and the rest must together hold wherever gs
-// do, or the read may find the field absent, which is an error. ok is false,
-// with the reason as a finding's detail, where they cannot be proven to. Within
-// a hidden field no coverage is required: an absent field leaves it
-// incomplete, as an absent input path does.
+// guarded returns the conjuncts of x, read by subj, that are part of its
+// value where the patterns gs are true. A conjunct reached through arms (a
+// reference into a field written under if) is part of it only where the arms'
+// patterns are true: one whose patterns cannot be true together with gs is
+// dropped (unless every one is, when nothing is), and the rest must together
+// be true wherever gs are, or the read may find the field absent, which is an
+// error. ok is false, with the reason as a finding's detail, where that
+// cannot be proven. Within a hidden field no coverage is required: an absent
+// field leaves it incomplete, as an absent input path does.
 func (w *walker) guarded(x ast.Expr, subj string, gs []pattern) (conjs []cueview.Conjunct, detail, help string, ok bool) {
 	var cands, arms [][]pattern
 	all := w.tree.Conjuncts(x)
@@ -485,7 +485,7 @@ func (w *walker) guarded(x ast.Expr, subj string, gs []pattern) (conjs []cueview
 	if len(arms) == 0 || w.hidden > 0 || w.covers(cands) {
 		return conjs, "", "", true
 	}
-	return conjs, fmt.Sprintf("reads %s, which is written only under %s, and the checker cannot prove that holds wherever %s is written%s", text(x), describePatternSets(arms), subj, underPatterns(gs)),
+	return conjs, fmt.Sprintf("reads %s, which is written only under %s, and the checker cannot prove it true wherever %s is written%s", text(x), describePatternSets(arms), subj, underPatterns(gs)),
 		fmt.Sprintf("write %s under the same patterns, or %s on every path", subj, text(x)), false
 }
 
@@ -543,9 +543,9 @@ func patternsImplied(have, gs []pattern) bool {
 	return true
 }
 
-// patternsDisjoint reports whether a and b can never hold together: one has a
-// pattern the other negates, or each tests the same path for a value or type
-// and no value satisfies both (the two unify to an error).
+// patternsDisjoint reports whether a and b can never be true together: one
+// has a pattern the other negates, or each tests the same path for a value or
+// type and no value satisfies both (the two unify to an error).
 func patternsDisjoint(a, b []pattern) bool {
 	for _, g := range a {
 		if g.kind == opaque {
@@ -564,11 +564,11 @@ func patternsDisjoint(a, b []pattern) bool {
 	return false
 }
 
-// covers reports whether the pattern sets cands, each the conditions under which
-// some write gives a field its value, together hold for every instance. An
-// empty set is unconditional. Otherwise the sets' first patterns must test one
-// path and together cover it (coverSet), and beneath each first pattern the rest
-// must cover in turn.
+// covers reports whether the pattern sets cands, each the conditions under
+// which some write gives a field its value, are together true for every
+// instance. An empty set is unconditional. Otherwise the sets' first patterns
+// must test one path and together cover it (coverSet), and beneath each first
+// pattern the rest must cover in turn.
 func (w *walker) covers(cands [][]pattern) bool {
 	for _, c := range cands {
 		if len(c) == 0 {
@@ -607,11 +607,11 @@ func (w *walker) covers(cands [][]pattern) bool {
 	return true
 }
 
-// coverSet reports whether the patterns, all on one input path, together hold for
-// every instance: a pattern and its negation; type tests one of which subsumes
-// each alternative of the path; or equalities with every alternative of the
-// path, each a constant, or with both true and false for a bool alternative.
-// The latter two need the path present.
+// coverSet reports whether the patterns, all on one input path, are together
+// true for every instance: a pattern and its negation; type tests one of which
+// subsumes each alternative of the path; or equalities with every alternative
+// of the path, each a constant, or with both true and false for a bool
+// alternative. The latter two need the path present.
 func (w *walker) coverSet(firsts []pattern) bool {
 	for i, a := range firsts {
 		for _, b := range firsts[i+1:] {

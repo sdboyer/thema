@@ -118,7 +118,7 @@ type lacunaDecl struct {
 	emit ast.Expr
 }
 
-// A lacunaTable holds a lens's declared lacunas in authored order, keyed by
+// A lacunaTable stores a lens's declared lacunas in authored order, keyed by
 // full target path. An each body's sub-edge shares its lens's table.
 type lacunaTable struct {
 	decls []*lacunaDecl
@@ -148,7 +148,7 @@ type rebase struct {
 type body struct {
 	entries []entry
 	rebases []rebase
-	// claimed holds every target path an authored field named, including
+	// claimed records every target path an authored field named, including
 	// fields that were rejected, so that a rejected mapping does not also
 	// read as a missing one.
 	claimed map[string]bool
@@ -210,7 +210,7 @@ func (b *body) wrote(p cue.Path) bool {
 
 // dropKey returns the target path an author writes source path s's drop
 // under: beneath the nested body that copies from the innermost struct
-// holding s, else s itself.
+// containing s, else s itself.
 func (b *body) dropKey(s cue.Path) cue.Path {
 	sels := s.Selectors()
 	best, bestLen := s, 0
@@ -223,7 +223,7 @@ func (b *body) dropKey(s cue.Path) cue.Path {
 	return best
 }
 
-// within returns the innermost nested body the author wrote that holds
+// within returns the innermost nested body the author wrote that contains
 // target path p, and where it is: else the lens's block, and the empty path.
 func (e *edge) within(b *body, p cue.Path) (cue.Path, token.Pos) {
 	lit, pos, n := cue.MakePath(), e.blockPos, 0
@@ -351,7 +351,7 @@ func (e *edge) lensName() string {
 }
 
 // lensOwner names the version that declares the edge's lens: the newer of
-// the two, whose file holds both its lenses.
+// the two, whose file contains both its lenses.
 func (e *edge) lensOwner() string {
 	if e.dir == backward {
 		return e.nameOf(e.sv)
@@ -359,9 +359,9 @@ func (e *edge) lensOwner() string {
 	return e.nameOf(e.tv)
 }
 
-// paramOf is the name the author gives an instance of v, one end of the
-// edge, in its lens: self for the newer version, whose file holds the lens,
-// and prev for the older.
+// paramOf is the name the author gives an instance of v, one end of the edge,
+// in its lens: self for the newer version, whose file contains the lens, and
+// prev for the older.
 func (e *edge) paramOf(v thema.SyntacticVersion) string {
 	if e.sv.Less(e.tv) == (v == e.tv) {
 		return paramSelf
@@ -451,8 +451,8 @@ func (e *edge) errhf(code diag.Code, p token.Pos, help, format string, args ...a
 // reads or writes at pos. Where p is, or lies beneath, a key that only a
 // pattern constraint matches, it says so, and how to declare the key: only a
 // field with a predictable name is declared (docs/translation.md, A4), and a
-// lens reads or writes such a key only with the struct that holds it, copied
-// whole. name names p as the headline does.
+// lens reads or writes such a key only with the struct that contains it,
+// copied whole. name names p as the headline does.
 func (e *edge) undeclaredf(code diag.Code, pos token.Pos, p cue.Path, name, format string, args ...any) {
 	b := diag.New(code).At(pos).Headlinef(format, args...)
 	sch, v, verb := e.S, e.sv, "reads"
@@ -463,7 +463,7 @@ func (e *edge) undeclaredf(code diag.Code, pos token.Pos, p cue.Path, name, form
 		key := strings.TrimSuffix(name, strings.TrimPrefix(p.String(), k.String()))
 		b.Notef(token.NoPos, "only a pattern constraint of %s matches %s, and a pattern constraint declares no field", e.nameOf(v), key)
 		if code == diag.E0341 {
-			b.Helpf("a lens %s only fields declared by name: declare %s in %s, or copy the struct that holds it whole", verb, key, e.nameOf(v))
+			b.Helpf("a lens %s only fields declared by name: declare %s in %s, or copy the struct that contains it whole", verb, key, e.nameOf(v))
 		} else {
 			b.Helpf("a lens %s only fields declared by name: declare %s as an optional field in a new minor version, for the values instances carry there to land in, then map from it in the lens from that version", verb, key)
 		}
@@ -490,7 +490,7 @@ func (e *edge) parseBody(lit *ast.StructLit, tbase, sbase cue.Path, b *body) {
 		case *ast.LetClause:
 			e.errf(diag.E0330, d.Pos(), "let is not allowed in a lens body")
 		default:
-			e.errf(diag.E0330, d.Pos(), "a lens body holds only mappings")
+			e.errf(diag.E0330, d.Pos(), "a lens body contains only mappings")
 		}
 	}
 }
@@ -625,7 +625,7 @@ func (e *edge) parseMatch(x *ast.CallExpr, en *entry, b *body) {
 			if _, ok := d.(*ast.CommentGroup); ok {
 				continue
 			}
-			e.errf(diag.E0338, d.Pos(), "_match's arms hold only value: value entries")
+			e.errf(diag.E0338, d.Pos(), "_match's arms contain only value: value entries")
 			return
 		}
 		if !isLiteral(f.Value) {
@@ -734,7 +734,7 @@ func (e *edge) parseLacunas(lit *ast.StructLit, base cue.Path, t *lacunaTable) {
 			if _, ok := d.(*ast.CommentGroup); ok {
 				continue
 			}
-			e.errf(diag.E0410, d.Pos(), "%s holds only <mapping>: [...] entries, nested like the mappings they describe", fieldLacunas)
+			e.errf(diag.E0410, d.Pos(), "%s contains only <mapping>: [...] entries, nested like the mappings they describe", fieldLacunas)
 			continue
 		}
 		name, isIdent, err := ast.LabelName(f.Label)
@@ -1002,7 +1002,7 @@ func (e *edge) presentAll(p token.Pos, paths []cue.Path) ast.Expr {
 	return cond
 }
 
-// head builds [if cond {then}, els][0]: then where cond holds, els otherwise.
+// head builds [if cond {then}, els][0]: then where cond is true, els otherwise.
 func (e *edge) head(p token.Pos, cond, then, els ast.Expr) ast.Expr {
 	return at(p, &ast.IndexExpr{
 		X: at(p, &ast.ListLit{Elts: []ast.Expr{
@@ -1175,7 +1175,7 @@ func (n *node) has(p cue.Path) *node {
 // A compiledLens is the outcome of assembling one lens.
 type compiledLens struct {
 	// result is the lens's result, lacunas its lacunas, and lets the
-	// declarations each bodies need beside them. derived holds the lacunas
+	// declarations each bodies need beside them. derived keeps the lacunas
 	// of drops no declaration refines, until the declared ones are emitted
 	// ahead of them.
 	result  *ast.StructLit
@@ -1455,7 +1455,7 @@ func (e *edge) checkCoalesce(en *entry) bool {
 }
 
 // checkMatch checks a match entry: every arm value is an instance of the
-// target, and every value the source may hold reaches an arm, the catch-all,
+// target, and every value the source may have reaches an arm, the catch-all,
 // or passes through to a target that accepts it.
 func (e *edge) checkMatch(en *entry) bool {
 	if !lookup(e.S, en.source).Exists() {
@@ -1485,7 +1485,7 @@ func (e *edge) checkMatch(en *entry) bool {
 	if !finite {
 		if err := tv.Subsume(sv, cue.Raw()); err != nil {
 			e.errs = cerrors.Append(e.errs, diag.New(diag.E0351).At(en.expr.Pos()).
-				Headlinef("_match on %s is not exhaustive: %s's %s may hold values no arm matches and %s's %s does not accept", en.source, e.nameOf(e.sv), en.source, e.nameOf(e.tv), en.target).
+				Headlinef("_match on %s is not exhaustive: %s's %s may have values no arm matches and %s's %s does not accept", en.source, e.nameOf(e.sv), en.source, e.nameOf(e.tv), en.target).
 				Help("add a [_] arm").Err())
 			return false
 		}
@@ -1722,7 +1722,7 @@ func (e *edge) place(root *node, en *entry) bool {
 // field too, descending where the source's struct has fields the target's
 // lacks, or a field beneath would not fit a whole copy. A required target
 // field nothing produces is an error, reported inside the innermost body the
-// author wrote that would hold it, even an empty one.
+// author wrote that would contain it, even an empty one.
 func (e *edge) fill(n *node, tbase cue.Path, b *body, consumed, dropped map[string]bool, out *compiledLens) {
 	sbase := b.sourceBase(tbase)
 	for _, name := range e.fields(e.T, tbase) {
@@ -1883,8 +1883,8 @@ func (e *edge) copyMisfit(code diag.Code, p token.Pos, spath, tpath cue.Path, fs
 }
 
 // unproduced reports a required target field no mapping produces, at the
-// innermost body the author wrote that holds it, which the help names. When
-// the author wrote no block, the field is collected for unwritten, which
+// innermost body the author wrote that contains it, which the help names.
+// When the author wrote no block, the field is collected for unwritten, which
 // reports them all at once.
 func (e *edge) unproduced(b *body, tpath cue.Path) {
 	if e.written {
@@ -2305,7 +2305,7 @@ func (e *edge) dropLacuna(out *compiledLens, en *entry) {
 }
 
 // aggregate declares the let a lacuna inside an each body reports through,
-// listing path in every element where conds hold, and returns its name:
+// listing path in every element where conds are true, and returns its name:
 //
 //	let _d_<n> = [for i, item in input.<list> if <cond> ... {path: "<list>[\(i)].<path>", value: item.<path>}]
 //
@@ -2348,7 +2348,7 @@ func (e *edge) nonEmptyLet(p token.Pos, name string) ast.Expr {
 }
 
 // dropCondition is the condition a drop of path implies, nil for always: that
-// the field was present, and that it held more than the source fills there by
+// the field was present, and that it had more than the source fills there by
 // itself (see excess). An empty container, or a default, carries no
 // information, so dropping one loses nothing.
 func (e *edge) dropCondition(p token.Pos, path cue.Path) ast.Expr {
@@ -2365,15 +2365,15 @@ func (e *edge) dropCondition(p token.Pos, path cue.Path) ast.Expr {
 }
 
 // excess is the condition that the source's field at path, where present,
-// holds more than the source fills there by itself, nil for always: a value
+// has more than the source fills there by itself, nil for always: a value
 // equal to the fill and absence are the same information. regular says the
 // field is neither optional nor required, so that its default (or constant)
 // is its fill; an optional or required field fills nothing. A list's fill is
-// [] (it holds more when not empty), and a struct's is what its fields fill:
-// it holds more when one of them does, compared field by field, so the
+// [] (it has more when not empty), and a struct's is what its fields fill:
+// it has more when one of them does, compared field by field, so the
 // condition grows with the schema, never with the data. A struct that is
 // open, whose fields are all bare presence tests, or that has an optional
-// field holding a struct or list, holds more when it is not empty.
+// field whose value is a struct or list, has more when it is not empty.
 func (e *edge) excess(p token.Pos, path cue.Path, regular bool) ast.Expr {
 	v := lookup(e.S, path)
 	switch v.IncompleteKind() {
@@ -2404,7 +2404,7 @@ func (e *edge) excess(p token.Pos, path cue.Path, regular bool) ast.Expr {
 				continue
 			default:
 				if more == nil {
-					// The field always holds more, so the struct does: it is
+					// The field always has more, so the struct does: it is
 					// never empty.
 					return e.nonEmpty(p, path)
 				}
@@ -2740,7 +2740,7 @@ func (e *edge) required(v cue.Value, p cue.Path) bool {
 }
 
 // marked reports whether the last field along p is a required field (p!), in
-// every alternative that holds it.
+// every alternative that has it.
 func (e *edge) marked(v cue.Value, p cue.Path) bool {
 	sels := p.Selectors()
 	if len(sels) == 0 {
@@ -2898,12 +2898,12 @@ func at[T ast.Node](p token.Pos, n T) T {
 
 // Presence. A struct the target may omit exists when there is enough data for
 // it to exist: settle decides the condition each one is written under, and
-// emit writes it. What an unwritten struct would have held raises no derived
-// lacuna: the lens refers to it, so it has an effect on the target.
+// emit writes it. What an unwritten struct would have contained raises no
+// derived lacuna: the lens refers to it, so it has an effect on the target.
 
 // A dnf is a condition on what the source has, in disjunctive normal form:
 // each term is a conjunction of source paths that are present. A term with
-// no paths always holds; a dnf with no terms never does.
+// no paths is always true; a dnf with no terms never is.
 type dnf [][]cue.Path
 
 var always = dnf{nil}
@@ -2965,8 +2965,8 @@ func (e *edge) writes(c *node) dnf {
 	return e.term(c.present...)
 }
 
-// requiredAt reports whether the struct holding p must supply it: the field
-// is not optional there, and its value is not complete without data.
+// requiredAt reports whether the struct containing p must supply it: the
+// field is not optional there, and its value is not complete without data.
 func (e *edge) requiredAt(v cue.Value, p cue.Path) bool {
 	return !e.optionalAt(v, p) && lookup(v, p).Validate(cue.Concrete(true)) != nil
 }
@@ -3056,8 +3056,8 @@ func (e *edge) and(x, y dnf) dnf {
 	return e.absorb(out)
 }
 
-// beneath is d where has holds: each term without the paths has implies. Nil
-// if d holds there always.
+// beneath is d where has is true: each term without the paths has implies.
+// Nil if d is always true there.
 func (e *edge) beneath(d, has dnf) dnf {
 	var out dnf
 	for _, t := range d {
@@ -3096,7 +3096,7 @@ type presenceTest struct {
 
 type cube []presenceTest
 
-// disjoint splits d into cubes that hold for the same instances and never
+// disjoint splits d into cubes that are true for the same instances and never
 // two for one: each term, less the terms before it.
 func (e *edge) disjoint(d dnf) []cube {
 	var out []cube

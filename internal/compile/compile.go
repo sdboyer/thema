@@ -31,7 +31,7 @@ type Compiled struct {
 	// Tip is the lineage's tip as Development found it. Compile, which
 	// ignores the tip, leaves it nil.
 	Tip *Tip
-	// Pending holds what the development path tolerates on the edge into the
+	// Pending records what the development path tolerates on the edge into the
 	// tip: each lens the tip does not write and derivation cannot produce, as
 	// an E1001 warning. The normal form leaves those lenses out. It is nil
 	// when the edge is complete, and always from Compile. Each of its errors
@@ -343,7 +343,7 @@ func lensShape(block string) string {
 // lensBlock reads a ForwardLens or BackwardLens block for the edge from -> to:
 // ForwardLens: (prev): {self: {...}, lacunas: {...}}, or BackwardLens:
 // (self): {prev: {...}}. The parameter names the instance the lens takes, and
-// the struct after it holds the body producing the instance it returns,
+// the struct after it contains the body producing the instance it returns,
 // under that instance's name, and the optional lacunas of the body's
 // mappings. The parameter is a field labeled by an expression, which CUE
 // would read as a field named by the value of prev; the compiler reads it as
@@ -371,7 +371,7 @@ func lensBlock(f *ast.Field, from, to *version) (body, lacunas *ast.StructLit, e
 			}
 			param = d
 		default:
-			return nil, nil, fail(d.Pos(), "%s holds a declaration that is not a field", name)
+			return nil, nil, fail(d.Pos(), "%s contains a declaration that is not a field", name)
 		}
 	}
 	if param == nil {
@@ -407,7 +407,7 @@ func lensBlock(f *ast.Field, from, to *version) (body, lacunas *ast.StructLit, e
 	}
 	inner, ok := param.Value.(*ast.StructLit)
 	if !ok {
-		return nil, nil, fail(param.Value.Pos(), "the parameter of %s is followed by a struct holding %s", name, out)
+		return nil, nil, fail(param.Value.Pos(), "the parameter of %s is followed by a struct containing %s", name, out)
 	}
 	var result, lac *ast.Field
 	for _, d := range inner.Elts {
@@ -435,7 +435,7 @@ func lensBlock(f *ast.Field, from, to *version) (body, lacunas *ast.StructLit, e
 				return nil, nil, fail(d.Pos(), "%s is not part of %s", label, name)
 			}
 		default:
-			return nil, nil, fail(d.Pos(), "%s holds a declaration that is not a field", name)
+			return nil, nil, fail(d.Pos(), "%s contains a declaration that is not a field", name)
 		}
 	}
 	if result == nil {
@@ -586,7 +586,7 @@ func missingLens(v, prev *version, block string, errs cerrors.Error) error {
 				p = pp
 			}
 			b.Notef(p, "%s (%s)", d.Headline, d.Code)
-			// InputPositions holds the position of each positioned note, in
+			// InputPositions records the position of each positioned note, in
 			// order. A note with none of its own is about the finding and
 			// takes the finding's: every renderer groups notes by position,
 			// and without one it would be listed after every finding's note,
