@@ -140,15 +140,15 @@ type dversion struct {
 // position on openness, and closedness from outside the lineage is not the
 // author's: Decompile does not write it (#256).
 //
-// The closedness is the holder's when lin is recursively closed and so is
-// every value on the path to p, none of them reached through a definition
-// of its own. A value whose closedness starts beneath the lineage, such as
-// an entry written as a definition the lineage declares
-// (schemas: "0": "0": #Entry), is closed by the author, or by a narrowing
-// at the lineage's use, and a version file cannot write that: Decompile
-// refuses it. The value at p itself is not looked through: what it closes
-// itself is in its own syntax (see cueview.Unwrapped), and a schema or lens
-// refers to no definition outside its body (bind refuses one).
+// The closedness comes from what encloses the lineage when lin is recursively
+// closed and so is every value on the path to p, none of them reached through
+// a definition of its own. A value whose closedness starts beneath the
+// lineage, such as an entry written as a definition the lineage declares
+// (schemas: "0": "0": #Entry), is closed by the author, or by a narrowing at
+// the lineage's use, and a version file cannot write that: Decompile refuses
+// it. The value at p itself is not looked through: what it closes itself is
+// in its own syntax (see cueview.Unwrapped), and a schema or lens refers to
+// no definition outside its body (bind refuses one).
 func closedByEnclosure(lin cue.Value, p cue.Path) bool {
 	if !lin.IsClosedRecursively() {
 		return false
