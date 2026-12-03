@@ -5,7 +5,7 @@ The pieces of the [thema playground](../ui)'s frontend that other browser tools 
 - `cue`, `cueParser`: the CUE language mode for CodeMirror 6.
 - `Editor`: a Preact CodeMirror editor for CUE, JSON and YAML, with markers.
 - `Diagnostics`: thema's diagnostics as a list, each linking to its error page.
-- `OpBar`: the operations bar: a button per operation, the arguments the chosen one takes, and Run. The host holds the operation and its arguments (`OpArgs`) and passes `ops` to offer only some.
+- `OpBar`: the operations bar: a button per operation, the arguments the chosen one takes, and Run. The host keeps the operation and its arguments (`OpArgs`) and passes `ops` to offer only some.
 - `Output`: what an operation returned (an `Outcome`): its result in its own terms, lacunas included, then its diagnostics.
 - `Tabs`: tabs over named texts, with adding, renaming, removing and a frozen group.
 - `dataOps`, `codegenOps`, `argsOf`, `isCodegen` and the `UserOp` types: the operations a user runs and the arguments each takes.

@@ -38,7 +38,7 @@ E0141 n in schema 0.0 refers to name, which is declared in the lineage outside t
   declaring its schemas (and lenses, name or joinSchema, if the case needs
   them), with no package clause. It may import packages before its fields.
 - **`in.cue`** is package `m` of module `example.com/m`, the value that uses the
-  lineage. `package m` is added when it is missing. It usually holds
+  lineage. `package m` is added when it is missing. It usually has
   `thema.Lineage` at the field where the lineage goes, and may narrow the
   lineage's joinSchema there.
 - **`#at`** is the path in package `m` where the lineage goes, such as `lin.h`.
