@@ -3,7 +3,6 @@ package thema
 import (
 	"fmt"
 	"strings"
-	"time"
 
 	"cuelang.org/go/cue"
 
@@ -72,7 +71,7 @@ func (i *Instance) AsSuccessor(opts ...TranslateOption) (*Instance, lacuna.Trans
 	}
 	if nsch.Version()[0] == i.Schema().Version()[0] {
 		cfg := newTranslateConfig(opts)
-		start := time.Now()
+		start := cfg.start()
 		ni, step, extras, err := i.minorSuccessor(nsch)
 		if err != nil {
 			cfg.failed(start, i.sch.(*schemaDef), nsch.(*schemaDef), i.raw, err)
@@ -261,7 +260,7 @@ func (i *Instance) Translate(to SyntacticVersion, opts ...TranslateOption) (*Ins
 		if to.Less(sch.Version()) {
 			next = sch.predecessor()
 		}
-		start := time.Now()
+		start := cfg.start()
 		raw, step, info, serr := i.translateStep(data, sch, next)
 		if serr != nil {
 			cfg.failed(start, sch, next, data, serr)
