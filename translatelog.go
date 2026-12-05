@@ -67,6 +67,16 @@ func (c translateConfig) enabled() bool {
 	return c.log != nil && c.log.Enabled(context.Background(), slog.LevelDebug)
 }
 
+// start is the time a step starts, from which step and failed measure its
+// duration. Nothing else reads it, so the clock is read only when the log is
+// enabled; otherwise start is the zero time.
+func (c translateConfig) start() time.Time {
+	if !c.enabled() {
+		return time.Time{}
+	}
+	return time.Now()
+}
+
 // step reports a step that completed.
 func (c translateConfig) step(start time.Time, from, to *schemaDef, info stepInfo, input, output cue.Value, step lacuna.TranslationStep) {
 	if !c.enabled() {
