@@ -201,7 +201,7 @@ func canonicalize(x ast.Expr) (string, error) {
 
 type canon struct {
 	parents map[ast.Node]ast.Node
-	// named holds the lets that have their canonical name; naming, those whose
+	// named records the lets that have their canonical name; naming, those whose
 	// name is being decided.
 	named, naming map[*ast.LetClause]bool
 	err           error
@@ -300,7 +300,7 @@ func isDefinition(f *ast.Field) bool {
 //
 // Within a definition, merging struct literals is unsound: CUE exports #A & #B
 // as {_#def, _#def: {...} & {...}}, where each literal was closed on its own,
-// while one literal holding both allows the fields of either.
+// while one literal containing both allows the fields of either.
 func (c *canon) merge(x ast.Expr) ast.Expr {
 	defs := inDefinition(x)
 	return astutil.Apply(x, nil, func(cur astutil.Cursor) bool {
@@ -357,9 +357,9 @@ func (c *canon) mergeAnd(x ast.Expr) ast.Expr {
 	return ast.NewBinExpr(token.AND, ops...)
 }
 
-// soleEmbed returns the expression s embeds, if that is all s holds: {X} is X.
-// (CUE's own Raw view writes {#R} as #R.) It returns nil if X refers to self,
-// which in {X} denotes the literal itself.
+// soleEmbed returns the expression s embeds, if that is all s contains: {X} is
+// X. (CUE's own Raw view writes {#R} as #R.) It returns nil if X refers to
+// self, which in {X} denotes the literal itself.
 func soleEmbed(s *ast.StructLit) ast.Expr {
 	if len(s.Elts) != 1 {
 		return nil

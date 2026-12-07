@@ -2,7 +2,7 @@ each whose body copies a field of the element, in the backward direction,
 where the element has other fields: the copy is the whole older element, so
 every other field is dropped, with the derived DroppedField lacuna naming each
 element that had it. enabled is required in the newer version, so the lacuna
-is reported for every non-empty list. The same holds for a copy body in an
+is reported for every non-empty list. The same applies to a copy body in an
 each nested in another, whose lacuna names both indices.
 -- ship/history/0.0.thema --
 Schema: close({

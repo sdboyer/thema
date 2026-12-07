@@ -2,7 +2,7 @@
 # requires, with a field filled from outside it, and the lacuna that sets
 # that field's value aside where the struct is not written: the value is
 # present and the struct the target requires it in is not. The target's q
-# requires a, which only the input's q holds.
+# requires a, which only the input's q has.
 -- source.cue --
 q?: {a!: int}
 b?: int

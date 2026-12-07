@@ -11,7 +11,7 @@ import (
 	"github.com/sdboyer/thema/internal/txtartest/vanilla"
 )
 
-// lineageCorpus holds the corpus lineages, one txtar per lineage.
+// lineageCorpus contains the corpus lineages, one txtar per lineage.
 const lineageCorpus = "./testdata/lineage"
 
 // TestLensPrograms records, for each corpus lineage, the program built for

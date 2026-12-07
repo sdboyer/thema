@@ -19,7 +19,7 @@ What are the axioms of the category Lineage?
 
 Thema defines a relationship between its schemas and Go types based on the notion of "assignability": for all valid instances of a schema, will it be possible to accurately represent that instance in a given Go type? If so, that schema is considered to be "assignable" to that Go type.
 
-Go Assignability is a case-specific definition of the more general [CUE subsumption relation](https://cuelang.org/docs/references/spec/#values-1), amounting to mutual subsumption (`cue ⊑ go` and `go ⊑ cue`), with certain rules relaxed when necessitated by differences in the type systems. Whether the assignable relation holds for a given Thema schema and Go type can be checked with the [`AssignableTo()` Go function](https://pkg.go.dev/github.com/sdboyer/thema#AssignableTo).
+Go Assignability is a case-specific definition of the more general [CUE subsumption relation](https://cuelang.org/docs/references/spec/#values-1), amounting to mutual subsumption (`cue ⊑ go` and `go ⊑ cue`), with certain rules relaxed when necessitated by differences in the type systems. Whether the assignable relation is true for a given Thema schema and Go type can be checked with the [`AssignableTo()` Go function](https://pkg.go.dev/github.com/sdboyer/thema#AssignableTo).
 
 ### Struct rules
 
@@ -99,8 +99,8 @@ value and the lens's text when the lineage binds.
 ## References
 
 A schema declares what instances look like, and a lens declares how an
-instance of one schema becomes an instance of another. thema's invariants hold
-only while those declarations are sealed: a published schema must mean
+instance of one schema becomes an instance of another. thema's invariants are
+true only while those declarations are sealed: a published schema must mean
 tomorrow what it means today, and what a lens returns must be determined by
 the instance it takes. Both are true only when whatever a schema or lens
 refers to is as fixed as the schema or lens itself. CUE resolves a reference to anything in lexical
@@ -173,8 +173,8 @@ structs) declaring its `schemas`, found by following the lineage's value
 through the references it is made of. A `joinSchema` written there is the
 lineage's own and follows every rule here. A `joinSchema` set by any other
 conjunct of the lineage narrows it, wherever that conjunct is written: a
-struct at the use, a field holding the narrowing (`request & _narrow`), or a
-definition a framework unifies the lineage with:
+struct at the use, a field containing the narrowing (`request & _narrow`), or
+a definition a framework unifies the lineage with:
 
 ```cue
 #Op: headers: thema.Lineage & {name: "h", joinSchema: hdr.#RequestHeaders}
@@ -417,7 +417,7 @@ Every rule has a recorded case in `internal/compat/testdata`.
 ### Stability of verdicts
 
 Every verdict is part of thema's versioning contract: a lineage's version
-numbers mean something only if the verdicts behind them hold.
+numbers mean something only if the verdicts behind them stand.
 
 **Before thema v1, verdicts are unstable.** A verdict may change between thema
 releases, including to fix a bug where a breaking change was accepted as minor.
@@ -460,7 +460,7 @@ A lens from schema *S* to schema *T* is total when, for every instance *i* of
    values.
 
 Instances are what translation sees: *i* unified with *S*, so defaults are
-filled in and optional fields may be absent. A field *i* holds that *S* does
+filled in and optional fields may be absent. A field *i* has that *S* does
 not declare, which an open struct's `...` admitted, is not part of what the
 lens sees: translation carries it around the lens (see [fields no lens
 maps](#fields-no-lens-maps)). The result is closed against *T*,
@@ -494,7 +494,7 @@ is not filled with the default alone but with the whole defaulted field
 (`*1 | int`), so copying it into a field with another default gives two
 defaults and no single value. An optional field an instance omits stays
 absent, and copies nothing. Where the target at the field is a disjunction,
-each alternative the source may hold at the path, once the patterns above the
+each alternative the source may have at the path, once the patterns above the
 copy have refined them, must be accepted by one of the target's alternatives
 on its own; the compatibility rules decide which. A source that is not a
 disjunction is one alternative, so `{t!: "a"}` copies into `{t!: "a" | "b"}`.
@@ -522,19 +522,19 @@ input paths: a presence test (`p != _|_`), an equality with a literal
 (`p == c`), a type test (`(p & T) != _|_`), the negation of one of them, or a
 conjunction (`&&`) of them. A boolean field on its own, `p`, is the equality
 `p == true`. Within an arm, the proof knows what its pattern establishes: that
-`p` is present, holds `c`, or is a `T`. A pattern on a path beneath a
+`p` is present, equals `c`, or is a `T`. A pattern on a path beneath a
 disjunction also narrows every path above it to the alternatives in which the
-pattern can hold: under `v0_1.rootfield.branch == 1`, where `rootfield` is a
-disjunction of structs each with a constant `branch`, a copy of `rootfield`
-carries only the alternative whose `branch` is `1`. A type test against a literal,
-`(p & c) != _|_`, is the equality `p == c`, since input is data; unlike
-`p == c` it is `false` rather than an error where `p` is absent, so it may
-test an optional field, and where it holds `p` is present. An equality on a
-field that may be a float is not a pattern: CUE compares numbers by value
-(`5.0 == 5`), so holding `c` does not fix the kind. A conjunction does not
-short-circuit: `p != _|_ && p == c` still compares an absent `p`. Unlike
-`match` in Rust, every arm whose pattern holds applies, and the values unify,
-so arms must be exhaustive *and* agree where they overlap.
+pattern can be true: under `v0_1.rootfield.branch == 1`, where `rootfield` is
+a disjunction of structs each with a constant `branch`, a copy of `rootfield`
+carries only the alternative whose `branch` is `1`. A type test against a
+literal, `(p & c) != _|_`, is the equality `p == c`, since input is data;
+unlike `p == c` it is `false` rather than an error where `p` is absent, so it
+may test an optional field, and where it is true, `p` is present. An equality
+on a field that may be a float is not a pattern: CUE compares numbers by value
+(`5.0 == 5`), so being equal to `c` does not fix the kind. A conjunction does
+not short-circuit: `p != _|_ && p == c` still compares an absent `p`. Unlike
+`match` in Rust, every arm whose pattern is true applies, and the values
+unify, so arms must be exhaustive *and* agree where they overlap.
 
 **Lists mapped element by element.** A list may be written as one
 comprehension over a source list, `[for item in v0_0.items {...}]`. The body
@@ -565,7 +565,7 @@ fails the list is empty, and the source list is read under it, so that a list
 the source may omit can be measured.
 
 **Exhaustiveness.** Every field the target requires must be written for every
-instance. That holds when the field is written unconditionally, or when the
+instance. That is true when the field is written unconditionally, or when the
 patterns it is written under together cover every instance:
 
 - a pattern and its negation,
@@ -579,7 +579,7 @@ the same way.
 
 A field that reads another result field (`v1_0.a`, `self.a`, or through an
 alias) reads it only where it is written. Where `a` is written under patterns,
-they must hold wherever the reading field is written: the reader is written
+they must be true wherever the reading field is written: the reader is written
 under the same patterns, or the patterns `a` is written under cover every
 instance, as above. Otherwise the read finds `a` absent, which is an error.
 A hidden field reading one is exempt, since an absent field leaves it
@@ -596,7 +596,7 @@ the lens whether or not a result field reads it.
 **Lacunas.** A lacuna's condition is a pattern, or a guard: a boolean
 expression that the operations below prove to evaluate for every instance.
 Every input path the lacuna reports must be present whenever the condition
-holds, and every result field it reports must be written for every instance,
+is true, and every result field it reports must be written for every instance,
 or under patterns the condition implies. A guard establishes nothing about the
 source, so under a guard the reported paths must be present, and the reported
 fields written, for every instance. A lacuna's message follows the rules for a
@@ -632,7 +632,7 @@ upon.
 
 Each place in the lens gets one of three verdicts.
 
-- **total**: the rule holds for every instance.
+- **total**: every instance meets the rule.
 - **not total**: some instance of *S* has no result, or a result *T* rejects.
 - **unknown**: thema cannot decide. Deciding would need the instance itself (a
   `for` clause, a computed label), an analysis thema does not attempt (regular
@@ -674,7 +674,7 @@ for example
 |---|---|---|
 | `unknown-copy` | the compatibility rules cannot decide whether the copied value fits the target: a constraint between fields, a pending comprehension, a validator, or a disjunction they cannot match; or a list is mapped element by element from a source list whose validator may bound its length where the target's bounds need it | copy a value whose schemas the compatibility rules decide (see their Unknown table) |
 | `unknown-pattern` | an arm's condition is not a pattern (a presence test, an equality or a type test on an input field, or a conjunction of these); a lacuna's condition is neither a pattern nor a boolean the computed rules prove; or an equality tests a field that may be a float | write the condition as a pattern, testing one input field at a time; test a number's type before comparing it |
-| `unknown-exhaustive` | a required field is written only under patterns that cannot be proven to cover every instance; or a field reads a result field written only under patterns that cannot be proven to hold wherever the reader is written | write it unconditionally, under a condition and its negation, or under type tests covering every alternative of the tested field; write a reader under the patterns of the field it reads |
+| `unknown-exhaustive` | a required field is written only under patterns that cannot be proven to cover every instance; or a field reads a result field written only under patterns that cannot be proven to be true wherever the reader is written | write it unconditionally, under a condition and its negation, or under type tests covering every alternative of the tested field; write a reader under the patterns of the field it reads |
 | `unknown-op` | a computation uses an operation outside the proven set: `/`, a float, a builtin not listed above, or `&` or `\|` within an expression; or a call constrains the result | use the listed operations, with `quo` or `div` for integer division; write the result as a struct |
 | `unknown-dynamic` | fields are produced by a `for` clause or a computed label, or list elements by a comprehension that filters, nests `for` clauses, or sits beside other elements | write each field by name; map a list with one comprehension over one source list, every element |
 | `unknown-reference` | the lens reads something that cannot be followed to the input or to a constant: a computed index or label, or a selection into a comprehension's output | select fields by name |
@@ -725,14 +725,14 @@ programs are recorded beside it (`out/lensir` in `testdata/lineage`,
 ## Fields no lens maps
 
 An open struct (`...`) admits fields its schema does not declare, and an
-instance may hold them, as it may hold keys a pattern constraint matches
+instance may have them, as it may have keys a pattern constraint matches
 (`labels: [string]: string`): only a field with a predictable name is declared
-([A4](translation.md#what-an-instance-may-hold)). A lens reads and writes only
-declared fields, so data of this kind is not the lens's to translate. Nor is a declared field the lens
+([A4](translation.md#what-an-instance-may-contain)). A lens reads and writes
+only declared fields, so data of this kind is not the lens's to translate. Nor is a declared field the lens
 leaves alone. Translation decides what becomes of both, around each step, by
 one rule in both directions:
 
-- **What is taken.** The fields an instance holds that its schema does not
+- **What is taken.** The fields an instance has that its schema does not
   declare (its *extras*), at any depth: nested structs and list elements
   included. And, in a step with a lens, the fields the source schema declares
   that the lens leaves alone: its result refers to nothing at them or above
@@ -753,8 +753,8 @@ one rule in both directions:
   declare it and is open, or has a pattern constraint matching its name of
   whose value it is an instance. Nothing is lost, and no lacuna is emitted.
 - **Keys under a pattern.** A key a pattern constraint matches is part of the
-  value of the named field that holds it. A lens never reads or writes such a
-  key by name (bind refuses one that does), but a lens that copies the named
+  value of the named field that contains it. A lens never reads or writes such
+  a key by name (bind refuses one that does), but a lens that copies the named
   field whole (`tags: v0_0.labels`) copies its keys with it, and they stand
   as the lens wrote them. A key the lens does not copy is placed like any
   other extra.
@@ -763,16 +763,16 @@ one rule in both directions:
   target declares, over the target's default if it has one: filling a default
   is not a lens write. A value that is not an instance is not carried, and
   emits a `LossyFieldMapping` naming both fields: the carried field and its
-  value, and the target's field as it ended up, absent or holding its
+  value, and the target's field as it ended up, absent or with its
   default.
 - **The lens's value wins.** Where the target declares the field and the lens
   writes it, the lens's value stands, and the extra is set aside, unless it is
   the same value. A field is best introduced optional first, so that the values
-  instances already hold are promoted into it, and made required later.
+  instances already have are promoted into it, and made required later.
 - **Fields the source declares.** One the target does not declare is placed
   like an extra, at its own path. One the target declares is not copied: the
   lens did not write it, or wrote its own value for it, and the source's
-  value is set aside, unless the result holds that same value.
+  value is set aside, unless the result has that same value.
 - **A reference is an effect.** A value the lens refers to is the lens's,
   wherever the reference is: a field a hand-written lens moves into a struct
   it writes only when another field is present, or one read only in a

@@ -42,8 +42,8 @@ func (fc *fmtCommand) run(cmd *cobra.Command, _ []string) error {
 		return diag.New(diag.E0601).Headlinef("%s cannot be resolved to a path", fc.dir).Detail(diag.OSReason(err)).Err()
 	}
 	if !isAuthoringDir(abs) {
-		return diag.New(diag.E0110).Headlinef("%s holds no version file, so it is not a lineage in the authoring form", fc.dir).
-			Helpf("a lineage in the authoring form is a directory holding %s and its frozen versions under %s/, such as %s/0.0%s", authoring.TipFile, authoring.HistoryDir, authoring.HistoryDir, authoring.Ext).
+		return diag.New(diag.E0110).Headlinef("%s contains no version file, so it is not a lineage in the authoring form", fc.dir).
+			Helpf("a lineage in the authoring form is a directory containing %s and its frozen versions under %s/, such as %s/0.0%s", authoring.TipFile, authoring.HistoryDir, authoring.HistoryDir, authoring.Ext).
 			Err()
 	}
 	_, files, err := authoring.Load(os.DirFS(filepath.Dir(abs)), filepath.Base(abs))

@@ -22,7 +22,7 @@ A field reference is `thema.LacunaFieldRef`, and `lacuna.FieldRef` in Go:
 | `value` | any | The field's value at the time of translation. |
 
 - `lacuna.cue` states that at least one of `sourceFields` and `targetFields` must be non-empty. thema does not check it.
-- `value` is written as a reference into the lens, `v0_0.a.b` or `v1_0.a.b`, and resolves when the lens runs. A source value comes from the instance the lens takes, which holds its schema's defaults for fields the data omits. A target value comes from the instance the lens returns.
+- `value` is written as a reference into the lens, `v0_0.a.b` or `v1_0.a.b`, and resolves when the lens runs. A source value comes from the instance the lens takes, which has its schema's defaults for fields the data omits. A target value comes from the instance the lens returns.
 - `type` and `message` are emitted as written. `condition` is evaluated and not emitted: an emitted lacuna has only `type`, `message`, `sourceFields` and `targetFields`.
 
 Binding a lineage checks every lens's lacunas:
@@ -43,8 +43,8 @@ The types, in the order `lacuna.cue` declares them. The Go constants in package 
 
 ### Placeholder
 
-- **Gap:** a target field holds a value the lens invented to meet the target schema, standing in for data the source does not have. It is not a schema default: it is a lens-defined value that exists to be replaced by the calling program. The usual case is a new required field with no default.
-- **Fields:** `targetFields`, the field holding the placeholder. A lacuna on a `_coalesce` in the authoring form also lists the source field when the instance has it; when the fallback applied, it does not.
+- **Gap:** a target field has a value the lens invented to meet the target schema, standing in for data the source does not have. It is not a schema default: it is a lens-defined value that exists to be replaced by the calling program. The usual case is a new required field with no default.
+- **Fields:** `targetFields`, the field containing the placeholder. A lacuna on a `_coalesce` in the authoring form also lists the source field when the instance has it; when the fallback applied, it does not.
 - **Derived:** never. Emitted only when declared ([D1](../translation.md#fields-only-the-target-declares)).
 
 ### DroppedField
@@ -74,12 +74,12 @@ The types, in the order `lacuna.cue` declares them. The Go constants in package 
 ### AmbiguousMapping
 
 - **Gap:** the lens chose one of several equally valid target values for the source value, such as splitting a full name into first and last names. Nothing is lost, but the choice may be wrong.
-- **Fields:** both. `sourceFields`, the field interpreted; `targetFields`, the fields that hold the choice.
+- **Fields:** both. `sourceFields`, the field interpreted; `targetFields`, the fields that contain the choice.
 - **Derived:** never. Emitted only when declared.
 
 ### Defaulted
 
-- **Gap:** a target field holds the target schema's default because the source instance had no corresponding data. The value is a legitimate one chosen by the schema, not a placeholder, but it was inferred rather than stated.
+- **Gap:** a target field has the target schema's default because the source instance had no corresponding data. The value is a legitimate one chosen by the schema, not a placeholder, but it was inferred rather than stated.
 - **Fields:** `targetFields`, the defaulted field.
 - **Derived:** never. A target schema's default that fills a field during translation emits no lacuna unless the lens declares one ([D2](../translation.md#fields-only-the-target-declares)).
 
@@ -132,7 +132,7 @@ A derived lacuna has:
 
 - `sourceFields`: the dropped field. No `targetFields`.
 - `message`: `<path> has no equivalent in <version> and was dropped`, where `<version>` is the lens's target version: `meta.team has no equivalent in v0.0 and was dropped`.
-- `condition`: that the field is present, when the source schema has it as optional, and that it holds more than the source fills by itself: other than its default, for a struct other than what its fields fill (each defaulted field compared with its default), for a struct or list not empty. An open struct is compared with `{}` alone, since a condition can't tell its undeclared fields from its defaults; so is a struct with an optional field holding a struct or a list, since comparing that field with its fill needs a presence test inside the condition, which the lens checker does not prove. A field with nothing to compare and that the source always has has no condition, so it always applies. A value equal to its fill and absence are the same information ([translation](../translation.md)).
+- `condition`: that the field is present, when the source schema has it as optional, and that it contains more than the source fills by itself: other than its default, for a struct other than what its fields fill (each defaulted field compared with its default), for a struct or list not empty. An open struct is compared with `{}` alone, since a condition can't tell its undeclared fields from its defaults; so is a struct with an optional field that is a struct or a list, since comparing that field with its fill needs a presence test inside the condition, which the lens checker does not prove. A field with nothing to compare and that the source always has has no condition, so it always applies. A value equal to its fill and absence are the same information ([translation](../translation.md)).
 
 A drop inside an `_each` body derives one lacuna for the whole list. Its message is `<list>[].<path> has no equivalent in <version> and was dropped`, its `sourceFields` name each element that had the field, as `<list>[<i>].<path>`, and its condition is that at least one element had it.
 
@@ -158,17 +158,17 @@ lacunas: [{
 
 ## Set-aside fields
 
-Translation, not a lens, emits lacunas for the fields no lens maps that it does not carry ([fields no lens maps](../invariants.md#fields-no-lens-maps)): fields an instance holds that the step's source schema does not declare, and fields it declares that the step's lens leaves alone: it refers to nothing at them or above them, anywhere. A field the lens refers to is the lens's, whether or not anything that refers to it is written for the instance. A lacuna the lens lists for a field takes the place of any translation would emit for it.
+Translation, not a lens, emits lacunas for the fields no lens maps that it does not carry ([fields no lens maps](../invariants.md#fields-no-lens-maps)): fields an instance has that the step's source schema does not declare, and fields it declares that the step's lens leaves alone: it refers to nothing at them or above them, anywhere. A field the lens refers to is the lens's, whether or not anything that refers to it is written for the instance. A lacuna the lens lists for a field takes the place of any translation would emit for it.
 
 A value that is not an instance of a field the target declares, where the lens does not write that field, is not carried, and emits one `LossyFieldMapping`:
 
 - `sourceFields`: the field and its value.
-- `targetFields`: the target's field as it ended up: holding its default, or absent, with a `null` value.
-- `message`: `<field> not carried: its value is not an instance of what <version> declares for it` (for `<target field>`, where the lens moved the struct holding it).
+- `targetFields`: the target's field as it ended up: its default, or absent, with a `null` value.
+- `message`: `<field> not carried: its value is not an instance of what <version> declares for it` (for `<target field>`, where the lens moved the struct containing it).
 
 `LossyFieldMapping`, not `DroppedField`: the source field maps to the target field of that name, as values that are instances of it show by being promoted into it. This one value does not survive the mapping.
 
-Any other field not carried is set aside, with a `DroppedField` for each struct and cause. A declared field that holds only what the source fills by itself, its default or a struct of defaults, is set aside with none:
+Any other field not carried is set aside, with a `DroppedField` for each struct and cause. A declared field that contains only what the source fills by itself, its default or a struct of defaults, is set aside with none:
 
 | Cause | Message |
 |---|---|
@@ -179,10 +179,10 @@ Any other field not carried is set aside, with a `DroppedField` for each struct 
 | the target schema declares a field the source declares, and the lens neither maps nor writes it | `<fields> set aside: the lens from <version> to <version> neither maps nor writes them` |
 
 - `<fields>` lists the fields' paths, comma-separated, and `<struct>` is the parent path in the step's result, or `the instance` at the root. For a single field the message reads `it` and `its value`.
-- `sourceFields` names each field set aside and its value, in the order the instance holds them. There are no `targetFields`: the lacuna applies because the fields were set aside.
+- `sourceFields` names each field set aside and its value, in the order the instance has them. There are no `targetFields`: the lacuna applies because the fields were set aside.
 - A field whose value is an empty struct or list emits no lacuna: dropping it loses nothing.
 - An extra's paths need not be declared by the step's source schema, since these are the fields it does not declare. The check that a lens's lacunas name declared fields ([E0404](../errors/E0404.md)) applies to the lacunas a lens lists, not to these.
-- A step's lacunas from translation follow the lacunas of its lens, in the order the instance holds the fields.
+- A step's lacunas from translation follow the lacunas of its lens, in the order the instance has the fields.
 
 ```json
 {

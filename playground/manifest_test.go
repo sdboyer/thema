@@ -33,7 +33,7 @@ func TestManifest(t *testing.T) {
 		t.Fatalf("%s is not a register-examples request: %v", ManifestFile, err)
 	}
 	if len(back.Examples) != len(req.Examples) {
-		t.Fatalf("%s holds %d examples, want %d", ManifestFile, len(back.Examples), len(req.Examples))
+		t.Fatalf("%s contains %d examples, want %d", ManifestFile, len(back.Examples), len(req.Examples))
 	}
 	for i, h := range back.Examples {
 		if h.Example != req.Examples[i].Example {

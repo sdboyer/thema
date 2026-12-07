@@ -109,7 +109,7 @@ jobs:
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
 
       # The npm packages are staged here, from the bundle the release
-      # attaches, so that the job holding npm's publishing rights runs no
+      # attaches, so that the job that has npm's publishing rights runs no
       # code but npm's and thema's: no dependency's install scripts or build.
       - name: Stage the npm packages
         run: |

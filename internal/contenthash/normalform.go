@@ -74,7 +74,7 @@ const maxAuthoredDepth = 16
 // thema's package, or a conjunct declared in thema's own CUE. The rest are the
 // lineage's parts. A lineage with nothing of thema's in it is its one part.
 //
-// The parts are not unified again into a lineage: what holds a lineage may
+// The parts are not unified again into a lineage: what encloses a lineage may
 // close it, as a definition does a struct literal written beside
 // thema.Lineage (#H: [string]: thema.Lineage & {name: N}), and with thema's
 // conjunct dropped nothing declares the lineage's fields in that closed

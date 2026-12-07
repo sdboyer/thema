@@ -440,7 +440,7 @@ func TestLensBlockShape(t *testing.T) {
 			codeShape, "ForwardLens does not declare the instance it produces", ""},
 		{"a parameter without a struct",
 			"ForwardLens: (prev): 5\n",
-			codeShape, "the parameter of ForwardLens is followed by a struct holding self", ""},
+			codeShape, "the parameter of ForwardLens is followed by a struct containing self", ""},
 		{"the parameter's struct in shorthand, in braces",
 			"ForwardLens: {\n\t(prev): self: {crew: 1}\n}\n",
 			"E0109", "ForwardLens: (prev): self: ... is CUE's struct shorthand, which a version file's ForwardLens does not use", ""},
@@ -563,9 +563,9 @@ func TestLensBlockBraced(t *testing.T) {
 }
 
 // NewTip never writes CUE's wrapper for a closed value, {_#def, _#def: ...},
-// into a schema: a version file holding it declares a hidden definition,
+// into a schema: a version file containing it declares a hidden definition,
 // which bind refuses (E0151). A value reached through a definition is
-// recursively closed where it is held, and is written without that
+// recursively closed by what encloses it, and is written without that
 // closedness, keeping what its contents close themselves (#256); a schema
 // declaring a definition of its own, or a field named _#def, is written as it
 // is.

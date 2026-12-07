@@ -30,7 +30,7 @@ import (
 // componentsRoot is where an OpenAPI document's schemas are.
 const componentsRoot = "#/components/schemas/"
 
-// options is an archive's comment, which holds its options. They're read as
+// options is an archive's comment, which contains its options. They're read as
 // upstream's decode test reads them, through cuetxtar: a tag is a line that
 // is #key once trimmed, and a value follows #key: at the start of the first
 // line that has it. Each key asked for is recorded, so that unread can
@@ -278,8 +278,8 @@ func TestOptions(t *testing.T) {
 // for every archive of upstream's own decoder corpus (testdata/txtar, copied
 // from cuelang.org/go v0.18.0-rc.3), under each archive's options: every
 // JSON Schema dialect, OpenAPI, and Kubernetes. Without Extensions the
-// output is the same, as the corpus holds no U+FEFF (TestCommentBOM); with it, it parses, attributes included, and is the
-// same once they're removed, and the corpus holds some.
+// output is the same, as the corpus contains no U+FEFF (TestCommentBOM); with it, it parses, attributes included, and is the
+// same once they're removed, and the corpus contains some.
 //
 // The options are checked by upstream's output: under them, with the
 // archive's targetLanguageVersion, it is the archive's golden. The fork is
@@ -292,7 +292,7 @@ func TestExtractMatchesUpstream(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(paths) < 100 {
-		t.Fatalf("found %d archives, which is fewer than upstream's corpus holds", len(paths))
+		t.Fatalf("found %d archives, which is fewer than upstream's corpus contains", len(paths))
 	}
 	// ran counts the archives run, so that the check on stripped is made
 	// only when -run selects them all.

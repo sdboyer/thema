@@ -14,7 +14,7 @@ const walkRoot = "lineages"
 
 // lineages is a tree of lineages in the authoring form: three examples, one
 // of which does not bind; a lineage that is not an example, with no tip; and
-// a directory that holds no lineage.
+// a directory that contains no lineage.
 func lineages() fstest.MapFS {
 	file := func(s string) *fstest.MapFile { return &fstest.MapFile{Data: []byte(s)} }
 	return fstest.MapFS{
@@ -117,7 +117,7 @@ func TestWalkExamplesFails(t *testing.T) {
 			if !slices.Equal(codes, tt.want) {
 				t.Fatalf("codes %v, want %v: %+v", codes, tt.want, ds)
 			}
-			if tt.noteFor != "" && (len(ds[0].Notes) != 1 || ds[0].Notes[0].Label != tt.noteFor+" holds a lineage but no example.cue") {
+			if tt.noteFor != "" && (len(ds[0].Notes) != 1 || ds[0].Notes[0].Label != tt.noteFor+" contains a lineage but no example.cue") {
 				t.Errorf("notes %+v, want one naming %s", ds[0].Notes, tt.noteFor)
 			}
 		})

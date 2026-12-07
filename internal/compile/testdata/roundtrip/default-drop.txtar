@@ -1,6 +1,6 @@
 A minor version adds a defaulted field, a struct of defaults and a list. The
 backward lens drops each with a derived lacuna that applies only where the
-field holds more than 0.1 fills by itself: a default dropped loses nothing,
+field has more than 0.1 fills by itself: a default dropped loses nothing,
 since it and absence are the same information. The struct's condition
 compares each of its fields with its fill, so it grows with the schema.
 nested has an optional struct with a default inside, which could be compared

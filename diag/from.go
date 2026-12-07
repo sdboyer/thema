@@ -48,7 +48,7 @@ type Context struct {
 	// or translated. Its positions come before the schema's.
 	IsData func(file string) bool
 	// DataValue returns the data's value at an error path. Shapes ask it what
-	// the data holds, such as which side of a conflict is the data's, rather
+	// the data contains, such as which side of a conflict is the data's, rather
 	// than deciding from positions: data compiled from a string has no file,
 	// and data built in Go has no position at all. The path's segments are
 	// unquoted.
@@ -160,8 +160,8 @@ func convert(err error, ctx Context) []*Error {
 
 // entriesOf returns the cue/errors entries of err. cue/errors.Errors finds
 // only the first cue error in an error that joins several, as errors.Join and
-// the generators built on it do, so each error such a join holds gives its
-// own entries. A cue error is taken as it is: it lists its own entries.
+// the generators built on it do, so each error in such a join gives its own
+// entries. A cue error is taken as it is: it lists its own entries.
 func entriesOf(err error) []cerrors.Error {
 	for e := err; e != nil; e = errors.Unwrap(e) {
 		if _, ok := e.(cerrors.Error); ok {

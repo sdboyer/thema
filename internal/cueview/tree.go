@@ -78,7 +78,7 @@ type Conjunct struct {
 	Disjunction ast.Expr
 	// Arms are the comprehensions whose bodies a selection passed into to
 	// reach Expr, outermost first (x.a, where a is declared under if c in x):
-	// Expr is part of the value only where their clauses hold.
+	// Expr is part of the value only where their clauses are true.
 	Arms []*ast.Comprehension
 }
 
@@ -415,7 +415,7 @@ func fieldDecls(decls []ast.Decl, embedded func(ast.Expr) []Conjunct) []FieldDec
 }
 
 // soleEmbed returns the expression embedded by decls, if that is all decls
-// holds besides imports and let clauses.
+// contains besides imports and let clauses.
 func soleEmbed(decls []ast.Decl) ast.Expr {
 	var embed ast.Expr
 	for _, d := range decls {

@@ -11,7 +11,7 @@ import (
 )
 
 // schemaForm returns the canonical form of the schema expr, written as the only
-// schema of a lineage, in a file that also holds scope.
+// schema of a lineage, in a file that also contains scope.
 func schemaForm(t *testing.T, scope, expr string) string {
 	t.Helper()
 	v := cuecontext.New().CompileString(scope + "\nlin: schemas: \"0\": \"0\": schema: " + expr)

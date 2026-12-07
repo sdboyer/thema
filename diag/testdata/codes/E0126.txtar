@@ -39,7 +39,7 @@ schemas: {
             "file": "/github.com/sdboyer/thema/lineage.cue",
             "line": 28,
             "col": 9,
-            "offset": 1169,
+            "offset": 1172,
             "origin": "thema"
           },
           "label": "in thema's own CUE"

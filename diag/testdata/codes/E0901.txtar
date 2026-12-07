@@ -1,7 +1,7 @@
 #op: panic
 thema panicked while doing its work, and the operation's boundary recovered the
 panic rather than crash the program. This is a bug in thema, not in the lineage
-or data. The detail holds the panic's value and the goroutine stack; please
+or data. The detail contains the panic's value and the goroutine stack; please
 report both.
 -- panic.txt --
 runtime error: index out of range [3] with length 3

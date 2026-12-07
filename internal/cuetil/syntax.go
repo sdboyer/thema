@@ -373,7 +373,7 @@ func listHasComprehension(x ast.Expr) bool {
 // reported only at its first undeclared step.
 //
 // A hidden field is not data, and is not checked: a schema declares none, and
-// a lens result holds none (bind refuses both, E0151).
+// a lens result has none (bind refuses both, E0151).
 func UndeclaredConditionalFields(ctx *cue.Context, f *LensField, sch cue.Value) []string {
 	var found []string
 	// schs are the schemas that declare path: where sch is a disjunction, any of
@@ -461,7 +461,7 @@ func (ls *LensSyntax) InputReads() []cue.Path {
 }
 
 // A Copy is a field of a lens's result whose contents come from one value of
-// the lens's input as a whole: the field at Result holds the input's value at
+// the lens's input as a whole: the field at Result has the input's value at
 // Input, with anything the lens writes beneath it.
 type Copy struct {
 	Result, Input cue.Path

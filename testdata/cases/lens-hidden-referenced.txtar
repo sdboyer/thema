@@ -1,5 +1,5 @@
-# a field referring to a hidden helper beside the result holds what the helper
-# holds, not a copy: only references into input copy
+# a field referring to a hidden helper beside the result has the helper's
+# value, not a copy: only references into input copy
 -- in.cue --
 import (
 	"github.com/sdboyer/thema"

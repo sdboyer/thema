@@ -4,7 +4,7 @@ These are the operations that combine data with a lineage: `validate`, `validate
 
 ## validate
 
-Checks that the data is an instance of one schema. The schema is closed for validation, keeping the author's `...`: a field the schema neither declares nor admits is an error. A struct the author wrote with `...` admits any field, and a pattern constraint admits the keys it matches; any other struct, including one written without `...`, is closed ([what an instance may hold](../translation.md#what-an-instance-may-hold)). Every field the schema declares that is not optional must have a concrete value, from the data or from the schema's default.
+Checks that the data is an instance of one schema. The schema is closed for validation, keeping the author's `...`: a field the schema neither declares nor admits is an error. A struct the author wrote with `...` admits any field, and a pattern constraint admits the keys it matches; any other struct, including one written without `...`, is closed ([what an instance may contain](../translation.md#what-an-instance-may-contain)). Every field the schema declares that is not optional must have a concrete value, from the data or from the schema's default.
 
 **Takes**
 
@@ -106,16 +106,16 @@ A translation passes through every version between the two, one step per pair of
 - **Backward**, to an older version. Every step, minor or major, applies the backward lens of that pair of versions.
 - **Same version.** No steps; the result is the instance and there are no lacunas.
 
-Each step's result is closed against its target schema and is the next step's input. Before the first step, the data is unified with its own schema, so lenses see the schema's defaults for fields the data omits. As a result, the output holds the defaults of non-optional fields the data omitted. A step's lacunas are those of its lens whose condition held for the instance that lens took, as described under [emission](lacunas.md#emission).
+Each step's result is closed against its target schema and is the next step's input. Before the first step, the data is unified with its own schema, so lenses see the schema's defaults for fields the data omits. As a result, the output has the defaults of non-optional fields the data omitted. A step's lacunas are those of its lens whose condition was true for the instance that lens took, as described under [emission](lacunas.md#emission).
 
 **Fields no lens maps.** Data an open struct (`...`) admits without declaring it, keys a pattern constraint matches (only a field with a predictable name is declared), and declared fields a lens leaves alone, are translated by the same rule at every step, minor or major, forward or backward ([invariants](../invariants.md#fields-no-lens-maps)):
 
-- the lens runs on the instance without the fields an open struct admits; keys under a pattern stay, as part of the value of the named field holding them, which the lens may copy whole, though it never reads or writes a key by name;
+- the lens runs on the instance without the fields an open struct admits; keys under a pattern stay, as part of the value of the named field containing them, which the lens may copy whole, though it never reads or writes a key by name;
 - each such field follows its struct: to the struct whose contents the lens takes from it as a whole (a move, an embedding, or either with mappings beneath it), or otherwise to its own path, element `i` of a list to element `i`. It is **carried** there where the target's struct is open or has a pattern constraint that accepts it, and **promoted** into a field the target declares where the value is an instance of it and the lens does not write that field; a value that is not an instance emits a `LossyFieldMapping`;
 - a field the source schema declares and the lens leaves alone, or reads where no result field that reads it was written for the instance, is carried at its own path where the target does not declare it, and set aside where the target declares it;
 - any field not placed is **set aside**: dropped, with a `DroppedField` lacuna per struct and cause ([set-aside fields](lacunas.md#set-aside-fields)), unless the lens lists a lacuna for it or it is an empty struct or list.
 
-For example, with `0.0` as `{a!: string, ...}` and `1.0` as `{a!: string, b?: bool, ...}`, translating `{a: "x", b: true, z: 1}` to `1.0` promotes `b` and carries `z`; translating `{a: "x", b: "s"}` emits a `LossyFieldMapping` for `b`. Back from `1.0`, a `b` the backward lens does not map is carried into `0.0`. Were `1.0`'s `b` written by its forward lens, the lens's `b` would stand, and a `b` the instance held would be set aside. Fields never make a translation fail.
+For example, with `0.0` as `{a!: string, ...}` and `1.0` as `{a!: string, b?: bool, ...}`, translating `{a: "x", b: true, z: 1}` to `1.0` promotes `b` and carries `z`; translating `{a: "x", b: "s"}` emits a `LossyFieldMapping` for `b`. Back from `1.0`, a `b` the backward lens does not map is carried into `0.0`. Were `1.0`'s `b` written by its forward lens, the lens's `b` would stand, and a `b` the instance had would be set aside. Fields never make a translation fail.
 
 Go's `Translate` defines this behavior; the kernel's CUE `Translate`, evaluated alone, does not carry or set aside anything ([#198](https://github.com/sdboyer/thema/issues/198)).
 
@@ -167,10 +167,10 @@ Success prints a JSON object with `from`, `to`, `cutsAs` when the tip is involve
 - `thema.WithLogger(*slog.Logger)` reports each step to the logger, at `slog.LevelDebug`, as the step completes. The record is `translation step`, with these attributes:
   - `from` and `to`;
   - `lens`, which is true when a lens ran and false for plain unification within a major version;
-  - `unmapped`, the paths of the fields the step did not map: those the source schema doesn't declare, and those its lens leaves alone. Translation decides each one's fate itself. It carries, promotes or sets aside each one (a field set aside is also a lacuna), or drops one that only held a default;
+  - `unmapped`, the paths of the fields the step did not map: those the source schema doesn't declare, and those its lens leaves alone. Translation decides each one's fate itself. It carries, promotes or sets aside each one (a field set aside is also a lacuna), or drops one that only had a default;
   - `lacunas`, the step's lacunas;
   - `duration`.
 
-  A step that fails is reported as `translation step failed`, with `error` and `codes`, the codes of its diagnostics. `thema.WithStepData()` adds each step's `input` and `output` instances as JSON, each unified with its schema as the step sees it, so with the schema's defaults. It is off by default, because instances can be large or hold data that shouldn't reach a log. The handler's level decides whether anything is reported, and an instance is rendered only for a record the handler takes.
+  A step that fails is reported as `translation step failed`, with `error` and `codes`, the codes of its diagnostics. `thema.WithStepData()` adds each step's `input` and `output` instances as JSON, each unified with its schema as the step sees it, so with the schema's defaults. It is off by default, because instances can be large or contain data that shouldn't reach a log. The handler's level decides whether anything is reported, and an instance is rendered only for a record the handler takes.
 - `thema.Instance.AsSuccessor` and `thema.Instance.AsPredecessor` translate one step, to the next or previous version, and take the same options. `AsSuccessor` to the next minor version validates the instance, without the fields its schema does not declare, against the successor, carries those fields as any step does, and returns one step whose lacunas are those of any field it did not carry.
 - Playground: `playground.Session.Translate`, operation name `translate`.

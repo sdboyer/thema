@@ -16,7 +16,7 @@ import (
 	terrors "github.com/sdboyer/thema/errors"
 )
 
-// ship holds the parts of the normal form a pipeline case varies. Everything
+// ship has the parts of the normal form a pipeline case varies. Everything
 // else is built by lineage from the authoring files' common shape:
 //
 //	ship/history/0.0.thema: schema with title and an optional count
@@ -258,9 +258,9 @@ var pipelineCases = map[string]pipelineCase{
 // records, for each class of failure, the error and where its positions point:
 // an authoring file, thema's kernel CUE, the data, or nowhere.
 //
-// Each archive in testdata/pipeline holds the authoring files (the text only
-// supplies positions; the syntax is a placeholder, not a design), data for
-// translation cases, and as goldens:
+// Each archive in testdata/pipeline contains the authoring files (the text
+// only supplies positions; the syntax is a placeholder, not a design), data
+// for translation cases, and as goldens:
 //
 //   - out/error: the error as the user sees it, cerrors.Details;
 //   - out/positions: the positions it carries as structured data, classified,

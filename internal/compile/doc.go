@@ -3,10 +3,10 @@
 //
 // # The authoring form
 //
-// A lineage is a directory, whose base name is the lineage's name, holding one
-// file per version that has been cut, history/<major>.<minor>.thema, and its
-// tip, tip.thema, the version being worked on. A numbered file at the top of
-// the directory is an error (E0148). Each file is CUE syntax with at most
+// A lineage is a directory, whose base name is the lineage's name, containing
+// one file per version that has been cut, history/<major>.<minor>.thema, and
+// its tip, tip.thema, the version being worked on. A numbered file at the top
+// of the directory is an error (E0148). Each file is CUE syntax with at most
 // three fields:
 //
 //	Schema: {...}
@@ -20,7 +20,7 @@
 //	}
 //
 // A lens reads like a function: its parameter, (prev) or (self), names the
-// instance it takes, and the struct after it holds the body producing the
+// instance it takes, and the struct after it contains the body producing the
 // instance it returns, under that instance's name, shaped like its version's
 // schema. In every version file, self is an instance of the file's own
 // version, and prev one of the version before it. The parameter is CUE's
@@ -49,7 +49,7 @@
 // copies counts, so absent stays absent and empty stays empty), and every
 // field it requires is satisfied. Where its content is present and a required
 // field is not, the struct is not written, and no lacuna is derived for what
-// it would have held: the lens refers to those values. A struct the target requires is written always, as {}
+// it would have contained: the lens refers to those values. A struct the target requires is written always, as {}
 // where the source lacks it. A match's arms map
 // values to constants; a value no arm matches passes through where the target
 // accepts it, else the [_] arm applies, which must have a lacuna; without one,

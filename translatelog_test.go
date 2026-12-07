@@ -88,7 +88,7 @@ func TestTranslateLogger(t *testing.T) {
 			t.Errorf("record %s lacks its level or duration", jsonText(r))
 		}
 		if _, ok := r["input"]; ok {
-			t.Errorf("record %s holds data without WithStepData", jsonText(r))
+			t.Errorf("record %s contains data without WithStepData", jsonText(r))
 		}
 	}
 

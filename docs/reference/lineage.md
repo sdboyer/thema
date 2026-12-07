@@ -1,6 +1,6 @@
 # Lineages
 
-A lineage is a named, ordered set of schema versions, with lenses that translate instances between adjacent versions, held in one CUE value. This page describes each part of a lineage and what thema checks of it. For an explanation of why lineages are built this way, see the [overview](../overview.md); for a guided start, the [authoring tutorial](../authoring.md); for the files lineage authors write, [the authoring form](../authoring-form.md).
+A lineage is a named, ordered set of schema versions, with lenses that translate instances between adjacent versions, contained in one CUE value. This page describes each part of a lineage and what thema checks of it. For an explanation of why lineages are built this way, see the [overview](../overview.md); for a guided start, the [authoring tutorial](../authoring.md); for the files lineage authors write, [the authoring form](../authoring-form.md).
 
 In the normal form, a lineage is a `thema.Lineage` with four fields:
 
@@ -27,11 +27,11 @@ lin: thema.Lineage & {
 ```
 
 - `name` is required. See [Name](#name).
-- `schemas` is required, and holds at least one schema. See [Versions](#versions) and [Schemas](#schemas).
+- `schemas` is required, and contains at least one schema. See [Versions](#versions) and [Schemas](#schemas).
 - `lenses` is required once the lineage has more than one version. See [Lenses](#lenses).
 - `joinSchema` is optional. See [Schemas](#schemas).
 
-Any other regular field is an error (`E0123`). Hidden fields (`_helper`) and definitions (`#Helper`) are not checked, and are free for the author's own helpers; the same holds inside schema entries and lenses. A lineage that needs regular fields beside it is declared in a field of its own, as `lin` above.
+Any other regular field is an error (`E0123`). Hidden fields (`_helper`) and definitions (`#Helper`) are not checked, and are free for the author's own helpers; the same applies inside schema entries and lenses. A lineage that needs regular fields beside it is declared in a field of its own, as `lin` above.
 
 ## Name
 
@@ -71,13 +71,13 @@ The error for a version numbered the wrong way says which version it should be.
 **Latest.** The latest version is the largest: the last minor version of the last major version.
 
 - In Go, `Lineage.Latest()` returns its schema, `Lineage.First()` the schema of `0.0`, and `Lineage.All()` every schema in version order. `Schema.LatestInMajor()` returns the last schema of a schema's major version.
-- In CUE, `#LatestVersion` of a lineage holds its version. A schema or lens may not refer to it ([References](../invariants.md#references)).
+- In CUE, `#LatestVersion` of a lineage is its version. A schema or lens may not refer to it ([References](../invariants.md#references)).
 - In the authoring form, the latest version's file is at the top of the lineage's directory.
 - CLI commands and playground operations that take an optional version use the latest when none is given.
 
 **Published versions.** A published version is never changed or removed, and new versions only come after the newest published one. `thema.CheckAppendOnly(published, candidate)` compares a lineage's next revision with the one on record, and `thema lineage check -l <candidate> --published <published>` runs it from the CLI. It reports every violation: a changed schema (`E0250`), a changed lens (`E0251`), a removed version (`E0252`), a new version before the newest published one (`E0253`) and a changed name (`E0254`). Binding does not perform this check, since it sees one revision.
 
-A version is the same in both when it has the same number and the same identity, `Schema.ID()`. The identity is `<schema-hash>:<lens-hash>`, each written `g2.<hex>`: a SHA-256 digest of the canonical form of the version's schema, joined with the `joinSchema`, and one of the lenses on the edge into it, forward from its predecessor and backward to it. Neither covers the version number, examples, comments or layout, so an edit to comments or formatting is not a change, and fixing a lens changes the lens hash and not the schema hash. Nor does either depend on what holds the lineage: held in a definition, as a field of one or reached through one (`#API: lineages: [string]~(N,_): thema.Lineage & {name: N}`), a version has the identity it has where the lineage is declared, unless the holder narrows the `joinSchema` ([References](../invariants.md#references)). Of a lacuna, the lens hash covers its type, its condition and the fields it reports, and not its message, which is prose: rewording a message is not a change, and a derived lacuna whose message names the predecessor's number is the same when that number changes. The identity is never stored in the files it describes: what was published is read from the published lineage itself, such as `history/` at the released revision. The `g2` tag names the generation of the canonical form, bumped whenever that form's output changes; an ID of another generation, or one marked uncertified (`g2u`, computed with a CUE other than the one its generation was certified against), never equals one of this generation. A tip is never part of the check; in the authoring form, both revisions are read from `history/` alone.
+A version is the same in both when it has the same number and the same identity, `Schema.ID()`. The identity is `<schema-hash>:<lens-hash>`, each written `g2.<hex>`: a SHA-256 digest of the canonical form of the version's schema, joined with the `joinSchema`, and one of the lenses on the edge into it, forward from its predecessor and backward to it. Neither covers the version number, examples, comments or layout, so an edit to comments or formatting is not a change, and fixing a lens changes the lens hash and not the schema hash. Nor does either depend on what encloses the lineage: in a definition, as a field of one or reached through one (`#API: lineages: [string]~(N,_): thema.Lineage & {name: N}`), a version has the identity it has where the lineage is declared, unless what encloses it narrows the `joinSchema` ([References](../invariants.md#references)). Of a lacuna, the lens hash covers its type, its condition and the fields it reports, and not its message, which is prose: rewording a message is not a change, and a derived lacuna whose message names the predecessor's number is the same when that number changes. The identity is never stored in the files it describes: what was published is read from the published lineage itself, such as `history/` at the released revision. The `g2` tag names the generation of the canonical form, bumped whenever that form's output changes; an ID of another generation, or one marked uncertified (`g2u`, computed with a CUE other than the one its generation was certified against), never equals one of this generation. A tip is never part of the check; in the authoring form, both revisions are read from `history/` alone.
 
 The same canonical form and digest are available for any CUE value, from package `github.com/sdboyer/thema/contenthash`: `contenthash.Of(v)` is the digest of `v`, and `contenthash.Form(v)` the canonical text it is taken over. It is for tools that build on lineages and need identities for what they build: write each lineage version's `Schema.ID()` into the value as data, and take the value's digest. Digests compare as above, within one generation (`contenthash.Generation`) and certification.
 
@@ -85,7 +85,7 @@ A tool that looks versions up by content without thema can read a lineage's vers
 
 ## Schemas
 
-In the normal form, each entry of `schemas` holds a schema and, optionally, examples of it:
+In the normal form, each entry of `schemas` contains a schema and, optionally, examples of it:
 
 ```cue
 "0": "1": {
@@ -182,7 +182,7 @@ A lens has no other regular fields (`E0123`). It may declare hidden fields besid
 
 **Translation.** Translating an instance from one version to another steps through every version between them, one edge at a time. A step across a declared lens evaluates the lens; a step forward within a major version unifies the instance with the next schema. Each step's result is closed against its target schema, and each step reports its own lacunas.
 
-**In the authoring form.** A version file holds the lenses between its version and its predecessor: `ForwardLens`, for a major version only, and `BackwardLens`, which is derived from the forward lens unless written. The lens language is described under [Lenses](../authoring-form.md#lenses). There a lens names its instances by their roles, `self` for the file's own version and `prev` for its predecessor, written `ForwardLens: (prev): {self: {...}}` and `BackwardLens: (self): {prev: {...}}`; each compiles to the field named after its version, `v1_0` and `v0_0`, and in the tip's lenses `self` compiles to the name of the version the tip cuts as ([The tip](../authoring-form.md#the-tip)).
+**In the authoring form.** A version file contains the lenses between its version and its predecessor: `ForwardLens`, for a major version only, and `BackwardLens`, which is derived from the forward lens unless written. The lens language is described under [Lenses](../authoring-form.md#lenses). There a lens names its instances by their roles, `self` for the file's own version and `prev` for its predecessor, written `ForwardLens: (prev): {self: {...}}` and `BackwardLens: (self): {prev: {...}}`; each compiles to the field named after its version, `v1_0` and `v0_0`, and in the tip's lenses `self` compiles to the name of the version the tip cuts as ([The tip](../authoring-form.md#the-tip)).
 
 ## Forms
 
@@ -197,8 +197,8 @@ A lineage is written in one of two forms.
 **The authoring form** is a directory of version files, one per version, described in [the authoring form](../authoring-form.md).
 
 - The directory's base name is the lineage's name. Every version that has been cut is a file under `history/`. `tip.thema`, at the top, is the version being worked on, whose version number is derived ([The tip](../authoring-form.md#the-tip)). Published lineages are read from `history/` alone; the development path reads the tip too.
-- A version file holds `Schema`, and `ForwardLens` and `BackwardLens` where its version has them.
-- It compiles to the normal form. Decompiling a normal form the compiler produced gives back its files, in the authoring form's layout. A normal-form lens outside what the authoring form expresses does not decompile (`E0356`). A lineage held in a definition, such as a field of one (`#Op: {query?: thema.Lineage}`), is closed where it is held, not by its author, and decompiles without that closedness; closedness its schemas write themselves (`close()`, a definition they declare) stays. A schema closed by a definition beneath the lineage (`schemas: "0": "0": #Entry`) does not decompile (`E0356`): a version file cannot write it.
+- A version file contains `Schema`, and `ForwardLens` and `BackwardLens` where its version has them.
+- It compiles to the normal form. Decompiling a normal form the compiler produced gives back its files, in the authoring form's layout. A normal-form lens outside what the authoring form expresses does not decompile (`E0356`). A lineage in a definition, such as a field of one (`#Op: {query?: thema.Lineage}`), is closed by what encloses it, not by its author, and decompiles without that closedness; closedness its schemas write themselves (`close()`, a definition they declare) stays. A schema closed by a definition beneath the lineage (`schemas: "0": "0": #Entry`) does not decompile (`E0356`): a version file cannot write it.
 - It has no field for `joinSchema` or `examples`. A lineage that uses them is written in the normal form.
 
 Converting between the forms:
@@ -214,7 +214,7 @@ Converting between the forms:
   Paths are relative to the lineage's directory. The CLI writes them with jenny: a new file is mode `0644` and a new directory `0777`, less the umask, and a file that already exists keeps its mode.
 - `thema lineage init empty -l <dir>`, `thema lineage init openapi <path> -l <dir>` and `thema lineage init jsonschema <path> -l <dir>` write the `tip.thema` of a new lineage in `<dir>`, with an empty history: its `Schema` is empty, or converted from an OpenAPI v3 or JSON Schema document. Its tip cuts as `0.0`. In Go, `authoring.NewTip(schema cue.Value) (authoring.File, error)` writes the tip for a schema.
   - The lineage's name is its directory's base name. `-l` defaults to the current directory; `--name <name>` alone writes `./<name>`, and with `-l` must equal `-l`'s base name (`E0620`).
-  - The directory is created if it does not exist. One that already holds version files is refused (`E0623`): init never overwrites a lineage.
+  - The directory is created if it does not exist. One that already contains version files is refused (`E0623`): init never overwrites a lineage.
   - The new lineage is bound before it is written, so a name that is not an identifier is refused (`E0137`).
   - `--stdout` prints the `tip.thema`, and writes nothing; it takes neither `-l` nor `--name`.
   - `init openapi` converts every component schema, each to a definition (`#Foo`). With `--src-subpath <pointer>`, a JSON pointer such as `#/components/schemas/Foo`, it converts the one schema it points at, as a regular struct, open or closed as the document says (`...` where other properties are allowed, `close()` where `additionalProperties` is `false`); the components that schema refers to are definitions beside it. `init jsonschema` converts the whole document, or with `--src-subpath <pointer>`, such as `#/$defs/ship`, likewise the one schema it points at, with the schemas it refers to as definitions beside it; either way open or closed as the document says.
@@ -222,7 +222,7 @@ Converting between the forms:
   - The document is read from `<path>`, as JSON or YAML by its extension, or from stdin, as JSON or else YAML. `init openapi` converts OpenAPI 3.0 and 3.1 documents; one that declares no `openapi` version, or another version, is `E0624`.
 - `thema lineage fmt -l <dir>` lays out a directory's version files in place, in the authoring form's [layout](../authoring-form.md#layout). It does not bind the lineage.
 - `thema lineage cut -l <dir> [--dry-run]` cuts the tip to `history/` at the version it cuts as, writing the frozen version and the clean tip in place; with `--dry-run` it prints them and writes nothing. In Go, `authoring.CutTip(rt *thema.Runtime, name string, files []authoring.File) (*authoring.Cut, error)` returns the files after the cut, for the caller to write. A tip whose edge still lacks a lens is not cut (`E1004`), and a clean tip has nothing to cut ([The tip](../authoring-form.md#the-tip)).
-- Every CLI command that takes `-l` accepts a `.cue` file, a directory holding a CUE package, or a directory in the authoring form.
+- Every CLI command that takes `-l` accepts a `.cue` file, a directory containing a CUE package, or a directory in the authoring form.
 - In the playground, "Show as normal form" compiles the version files, with the tip, to the normal form, and "Show as version files" decompiles the normal form to version files and a clean tip. Decompiling requires the lineage to bind.
 
 ## Binding
@@ -243,7 +243,7 @@ Binding takes a lineage in the normal form, checks that it satisfies every invar
 |---|---|---|
 | 1. Existence | there is a value to bind, in a root CUE loaded from files | `E0128`, `E0152` |
 | 2. Fields and keys | the lineage, each schema entry and each lens have only the fields thema defines; every `schemas` key is a version, every `lenses` key an edge | `E0123`, `E0124`, `E0125` |
-| 3. Shape | `name` and `schemas` are declared and concrete, `schemas` holds a schema, `name` matches its pattern, and the value is an instance of `thema.Lineage` | `E0120`, `E0121`, `E0122`, `E0137`, `E0126` |
+| 3. Shape | `name` and `schemas` are declared and concrete, `schemas` contains a schema, `name` matches its pattern, and the value is an instance of `thema.Lineage` | `E0120`, `E0121`, `E0122`, `E0137`, `E0126` |
 | 4. CUE errors | the value, with and without `thema.Lineage`, has no CUE error | `E0126` |
 | 5. Versions | every major version declares a schema; the `joinSchema` and, in version order, each schema use no comprehension or reference cycle; versions are contiguous from `0.0`; each minor version is shown backwards compatible with its predecessor, and no major version is | `E0203`, `E0132`–`E0135`, `E0201`, `E0202`, `E0208`, `E0210`–`E0234` |
 | 6. Schema shapes | the `joinSchema` is a struct or `_`; each schema is a struct; each example is a concrete instance of its schema | `E0130`, `E0129`, `E0131` |

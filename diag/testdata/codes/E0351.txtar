@@ -1,5 +1,5 @@
 #op: compile
-A match is exhaustive: every value the source field can hold is matched by
+A match is exhaustive: every value the source field can have is matched by
 an arm, or accepted by the target as it is, or caught by a `[_]` arm. Here one
 value of an enum is none of these.
 -- ship/history/0.0.thema --

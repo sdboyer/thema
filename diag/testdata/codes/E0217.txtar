@@ -1,5 +1,5 @@
 #op: bind
-A struct written with `...` accepts any field name; its instances may hold
+A struct written with `...` accepts any field name; its instances may have
 fields the schema never names. A minor version that closes the struct, or
 narrows it to a pattern, rejects those instances.
 -- lineage.cue --

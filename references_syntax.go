@@ -246,7 +246,7 @@ func (s *refSyntax) visit(n ast.Node) {
 	}
 }
 
-// let visits a let's expression, once. A let's body is held by no field.
+// let visits a let's expression, once. No field contains a let's body.
 func (s *refSyntax) let(x *ast.LetClause) {
 	if s.lets[x] {
 		return
@@ -262,7 +262,7 @@ func (s *refSyntax) let(x *ast.LetClause) {
 func (s *refSyntax) visitLabel(l ast.Label) {
 	switch l.(type) {
 	case *ast.Ident, *ast.BasicLit:
-		// A constant label holds no expression.
+		// A constant label contains no expression.
 	default:
 		s.visit(l)
 	}
@@ -400,7 +400,7 @@ func (s *refSyntax) dangling(id *ast.Ident) {
 		return
 	}
 
-	// The lineage's own label, as a field of the struct that holds it, or its
+	// The lineage's own label, as a field of the struct that contains it, or its
 	// path from the root of the file, in any root it is declared in: the text
 	// is the author's, written where the lineage is declared, which need not
 	// be where it was bound (placement.go).

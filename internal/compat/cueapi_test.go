@@ -19,11 +19,11 @@ import (
 
 // TestCueAPI records what the cue API reports for the constructs the checker
 // classifies: field forms, defaults, validators, references, closedness,
-// lists and comprehensions. Each archive in testdata/cueapi holds its cases as
-// the fields of a top-level cases struct, compiled and then closed with
-// cuetil.CloseRecursive as Check does, and records in out what each API call
-// returns for every field beneath each case. The archive comment says which
-// observations the checker relies on.
+// lists and comprehensions. Each archive in testdata/cueapi contains its
+// cases as the fields of a top-level cases struct, compiled and then closed
+// with cuetil.CloseRecursive as Check does, and records in out what each API
+// call returns for every field beneath each case. The archive comment says
+// which observations the checker relies on.
 //
 // This is reference material: a diff here is a change in CUE's behavior that
 // the checker's rules must be re-examined against. Set THEMA_UPDATE_GOLDEN=1

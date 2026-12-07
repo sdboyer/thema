@@ -51,7 +51,7 @@ func (s Suite) applies(c *Case) (bool, string) {
 
 // Corpus is a directory of archives and the suites that run their cases.
 type Corpus struct {
-	// Dir holds the archives (*.txtar), suites.json and README.md.
+	// Dir contains the archives (*.txtar), suites.json and README.md.
 	Dir string
 	// Root is the repository's root, relative to the test's directory. #spec
 	// citations are resolved against it, and failures print paths relative to
@@ -222,7 +222,7 @@ func checkRegistry(suites []Suite) []string {
 	return msgs
 }
 
-// Archive is one file of a corpus, and the cases it holds: itself alone, or
+// Archive is one file of a corpus, and the cases it contains: itself alone, or
 // one for each input when the corpus's layout names inputs.
 type Archive struct {
 	// Name is the file's name without .txtar.
@@ -257,7 +257,7 @@ type Case struct {
 	Expect Verdict
 	// Spec cites where the spec decides Expect.
 	Spec string
-	// Known holds the #known tags that apply to the case, by suite.
+	// Known stores the #known tags that apply to the case, by suite.
 	Known map[string]Known
 
 	archive *Archive
@@ -633,7 +633,7 @@ type run struct {
 	// tracked lists, by issue, the cells (<case>/<suite>) whose #known tags
 	// name it.
 	tracked map[int][]string
-	// described holds the cases and suites a failure has described in full;
+	// described records the cases and suites a failure has described in full;
 	// later failures only name them.
 	described map[string]bool
 }
@@ -691,7 +691,7 @@ func (co Corpus) display(path string) string {
 }
 
 // cell runs c through s, checks the result, and returns the section the case
-// should hold for s: the one it rendered, or the golden section when that
+// should have for s: the one it rendered, or the golden section when that
 // must not be rewritten. It returns false when s does not run c.
 func (r *run) cell(t testing.TB, c *Case, s Suite) (string, bool) {
 	t.Helper()
@@ -923,7 +923,7 @@ var codePattern = regexp.MustCompile(`^E\d{4}$`)
 
 // VerdictWrong is the verdict of a suite whose operation succeeded but whose
 // result is wrong, as [Wrong] reports: a value that lost what the input
-// holds. No spec gives it, so #expect never may.
+// contains. No spec gives it, so #expect never may.
 const VerdictWrong Verdict = "wrong"
 
 // Wrong is the error a suite returns when its operation succeeded but what it

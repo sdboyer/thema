@@ -48,5 +48,5 @@ error[E0215]: meta.tags.[_] in schema v0.1 was string and is now int
    |                            ^^^
    |
    = note: schema v0.1 is a minor version, so it must accept all data schema v0.0 accepts
-   = note: schema v0.0 does not declare meta.tags by name, but accepts it through ... or a pattern, so an instance may already hold any value there
+   = note: schema v0.0 does not declare meta.tags by name, but accepts it through ... or a pattern, so an instance may already have any value there
    = help: declare meta.tags as tags?: _ to accept what v0.0 accepted, or make this version v1.0

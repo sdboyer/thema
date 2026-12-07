@@ -73,7 +73,7 @@
 #spec/item-quantity-given-twice: docs/translation.md:52
 #description/id-given-twice-alike: The object names id twice, with the same value. JSON does not say what it means, so it does not parse, though CUE would read the two as one.
 #description/id-given-twice-differently: The object names id twice, with different values.
-#description/customer-given-twice: The object names customer twice, the second holding only a name: CUE would merge the two.
+#description/customer-given-twice: The object names customer twice, the second containing only a name: CUE would merge the two.
 #description/item-quantity-given-twice: An item names quantity twice, with the same value: a duplicate below the top.
 -- order/history/0.0.thema --
 import "strings"

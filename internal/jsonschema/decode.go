@@ -688,7 +688,7 @@ type schemaInfo struct {
 
 	hasConstraints bool
 
-	// extensions holds the schema's x- keywords, in the order they
+	// extensions stores the schema's x- keywords, in the order they
 	// appear; see [schemaInfo.extensionsAttr]. (thema)
 	extensions []extension
 }

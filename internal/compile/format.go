@@ -33,8 +33,8 @@ var layoutFile = token.NewFile("", 1, 1)
 // rather than collapsed.
 //
 // A lens block is the one exception: ForwardLens: (prev): {...} keeps CUE's
-// shorthand for the struct holding its parameter, so that the block reads as
-// a function of it, and the braces are its parameter's.
+// shorthand for the struct containing its parameter, so that the block reads
+// as a function of it, and the braces are its parameter's.
 //
 // Comments keep the line breaks they had, which are not layout: a blank
 // line between two comment groups keeps them apart, and a comment's own line

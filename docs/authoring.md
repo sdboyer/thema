@@ -44,9 +44,9 @@ thema checks the fields of a lineage, its schema entries and its lenses: a missp
 
 ## Defining a schema
 
-Each entry in `schemas` declares one schema, keyed by its version: `"0": "1": {...}` is version 0.1. Keys are non-negative integers, written as strings. An entry holds the `schema` itself, and optionally named `examples` of it; the version is never written inside the entry. Schemas are CUE structs, from a single field to highly complex, deeply nested objects. Complex CUE constraints may also be used, though they may limit translatability to other languages.
+Each entry in `schemas` declares one schema, keyed by its version: `"0": "1": {...}` is version 0.1. Keys are non-negative integers, written as strings. An entry contains the `schema` itself, and optionally named `examples` of it; the version is never written inside the entry. Schemas are CUE structs, from a single field to highly complex, deeply nested objects. Complex CUE constraints may also be used, though they may limit translatability to other languages.
 
-Lineages should be sealed structures, as thema's invariants only hold in the context of immutable schema declarations. A schema may refer only to its own body (a definition or `let` declared inside it) and CUE's builtin packages. A schema declares no hidden field or hidden definition (`_helper`, `_#Helper`): how CUE writes a hidden name depends on the package the lineage was loaded through, and a version's ID must not. Anything else (another schema, a helper beside the lineage, another CUE package) may change when its source changes, and thema refuses the reference when the lineage binds. The [invariants](invariants.md#references) say exactly what may be referred to, and what is left to admit later.
+Lineages should be sealed structures, as thema's invariants are only true in the context of immutable schema declarations. A schema may refer only to its own body (a definition or `let` declared inside it) and CUE's builtin packages. A schema declares no hidden field or hidden definition (`_helper`, `_#Helper`): how CUE writes a hidden name depends on the package the lineage was loaded through, and a version's ID must not. Anything else (another schema, a helper beside the lineage, another CUE package) may change when its source changes, and thema refuses the reference when the lineage binds. The [invariants](invariants.md#references) say exactly what may be referred to, and what is left to admit later.
 
 Let's define our first schema as an object containing a single field named `firstfield`, which must be of type `string`.
 
@@ -191,7 +191,7 @@ lin: thema.Lineage & {
 }
 ```
 
-Whereas a minor version must be backward compatible with its predecessor, a major version must be backward _in_compatible. (The logical inverse holds.) As a result, making `secondfield` here either optional or giving it a default will make this lineage invalid.
+Whereas a minor version must be backward compatible with its predecessor, a major version must be backward _in_compatible. (The logical inverse is true.) As a result, making `secondfield` here either optional or giving it a default will make this lineage invalid.
 
 But this lineage is already invalid, because crossing a major version also requires the author to define lenses.
 
@@ -280,13 +280,13 @@ The lacuna types are:
 
 | Type | The gap |
 |---|---|
-| `Placeholder` | A target field holds a lens-invented value standing in for data the source didn't have, meant to be replaced |
+| `Placeholder` | A target field has a lens-invented value standing in for data the source didn't have, meant to be replaced |
 | `DroppedField` | Source data was discarded |
 | `LossyFieldMapping` | Some source values have no clear mapping to a target value (e.g. a coercion only some values survive) |
 | `ChangedDefault` | The source value was the source schema's default, and was changed to the target schema's differing default |
 | `PrecisionLoss` | Every value maps, but with reduced fidelity (e.g. seconds to whole milliseconds) |
 | `AmbiguousMapping` | The lens chose one of several equally valid target values |
-| `Defaulted` | A target field holds the target schema's default, because the source had no corresponding data |
+| `Defaulted` | A target field has the target schema's default, because the source had no corresponding data |
 
 For our case, the forward lens should emit a `Placeholder` lacuna, and the backward lens a `DroppedField` - which gives us the complete `Ship` lineage, also available as [`ship.cue`](ship.cue):
 

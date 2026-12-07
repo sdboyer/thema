@@ -23,8 +23,8 @@ import (
 )
 
 // TestRoundTrip compiles each archive in testdata/roundtrip, binds the result
-// and decompiles it again. The archive holds a lineage's authoring files under
-// its name (ship/1.0.thema, ship/history/0.0.thema) and, as goldens:
+// and decompiles it again. The archive contains a lineage's authoring files
+// under its name (ship/1.0.thema, ship/history/0.0.thema) and, as goldens:
 //
 //   - out/normal.cue: the compiled normal form;
 //   - out/bind: "ok", or BindLineage's error;
@@ -33,8 +33,8 @@ import (
 //   - out/error: the compile error, for an archive that must not compile; the
 //     other sections are then absent;
 //   - out/translate/<version>/<name>-><to>: for each instance data/<version>/<name>
-//     the archive holds, as JSON, the result of translating it to every other
-//     version and the lacunas reported, as JSON on a line each.
+//     the archive contains, as JSON, the result of translating it to every
+//     other version and the lacunas reported, as JSON on a line each.
 func TestRoundTrip(t *testing.T) {
 	files, err := filepath.Glob("testdata/roundtrip/*.txtar")
 	if err != nil {
@@ -107,15 +107,15 @@ func TestRoundTrip(t *testing.T) {
 				t.Errorf("input %s was not decompiled", p)
 			}
 
-			// Held in a definition, the lineage and everything in it is
-			// recursively closed, which is where it is held, not what its
-			// author wrote: it decompiles the same (#256).
-			hname, hfiles, err := Decompile(heldInDefinition(t, ctx, text))
+			// In a definition, the lineage and everything in it is
+			// recursively closed, which comes from what encloses it, not from
+			// what its author wrote: it decompiles the same (#256).
+			hname, hfiles, err := Decompile(inDefinition(t, ctx, text))
 			if err != nil {
-				t.Fatalf("decompiling the lineage held in a definition: %v", err)
+				t.Fatalf("decompiling the lineage in a definition: %v", err)
 			}
 			if hname != dname || !cmp.Equal(hfiles, dfiles) {
-				t.Errorf("held in a definition, the lineage decompiles otherwise (-plain +held):\n%s", cmp.Diff(dfiles, hfiles))
+				t.Errorf("in a definition, the lineage decompiles otherwise (-plain +enclosed):\n%s", cmp.Diff(dfiles, hfiles))
 			}
 
 			// Compiling the decompiled form gives the same normal form.
@@ -135,8 +135,8 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-// heldInDefinition returns the lineage in text, the normal form, held as a
-// framework holds lineages to treat them alike: in a field of a definition
+// inDefinition returns the lineage in text, the normal form, placed as a
+// framework places lineages to treat them alike: in a field of a definition
 // that a pattern unifies with each use (#256),
 //
 //	#Op: query?: {name: string, schemas: ..., lenses: ...}
@@ -145,8 +145,8 @@ func TestRoundTrip(t *testing.T) {
 //
 // so that the lineage, and each schema and lens in it, is recursively closed.
 // thema.Lineage is not unified in, which Decompile does not yet see past
-// (#224): the definition declares the fields it holds.
-func heldInDefinition(t *testing.T, ctx *cue.Context, text string) cue.Value {
+// (#224): the definition declares the lineage's fields itself.
+func inDefinition(t *testing.T, ctx *cue.Context, text string) cue.Value {
 	t.Helper()
 	f, err := parser.ParseFile("normal.cue", text, parser.ParseComments)
 	if err != nil {
@@ -176,13 +176,13 @@ ops: [string]: #Op
 		Label: ast.NewIdent("ops"),
 		Value: ast.NewStruct("get", ast.NewStruct("query", &ast.StructLit{Elts: decls})),
 	}
-	held := ctx.BuildFile(&ast.File{Decls: slices.Concat(imports, holder.Decls, []ast.Decl{use})})
-	if err := held.Err(); err != nil {
-		t.Fatalf("building the lineage held in a definition: %v", cerrors.Details(err, nil))
+	root := ctx.BuildFile(&ast.File{Decls: slices.Concat(imports, holder.Decls, []ast.Decl{use})})
+	if err := root.Err(); err != nil {
+		t.Fatalf("building the lineage in a definition: %v", cerrors.Details(err, nil))
 	}
-	lin := held.LookupPath(cue.ParsePath("ops.get.query"))
+	lin := root.LookupPath(cue.ParsePath("ops.get.query"))
 	if !lin.LookupPath(cue.ParsePath(`schemas."0"."0".schema`)).IsClosedRecursively() {
-		t.Fatal("held in a definition, the lineage's first schema is not recursively closed")
+		t.Fatal("in a definition, the lineage's first schema is not recursively closed")
 	}
 	return lin
 }
@@ -213,7 +213,7 @@ func formatted(t *testing.T, name string, text []byte) string {
 	return string(b)
 }
 
-// translate translates each instance the archive holds under data/ from its
+// translate translates each instance the archive contains under data/ from its
 // version to every other version of lin, recording the result and lacunas.
 func (a *archive) translate(t *testing.T, ctx *cue.Context, lin thema.Lineage, got map[string]string) {
 	t.Helper()
@@ -278,7 +278,7 @@ func (a *archive) lineage(t *testing.T) (string, []File) {
 		if name == "" {
 			name = dir
 		} else if dir != name {
-			t.Fatalf("%s: files under %s and %s; an archive holds one lineage", a.path, name, dir)
+			t.Fatalf("%s: files under %s and %s; an archive contains one lineage", a.path, name, dir)
 		}
 		files = append(files, File{Path: rest, Text: f.Data})
 	}
@@ -288,7 +288,7 @@ func (a *archive) lineage(t *testing.T) (string, []File) {
 // TestDisjunctiveSourceWrittenCopy compiles the lens of #229's repro B as the
 // issue wrote it, with route and path copied by reference from the
 // disjunctive source: the same normal form as leaving them to copy
-// implicitly, which is the form the disjunctive-source archive holds.
+// implicitly, which is the form the disjunctive-source archive contains.
 func TestDisjunctiveSourceWrittenCopy(t *testing.T) {
 	a := readArchive(t, "testdata/roundtrip/disjunctive-source.txtar")
 	compiled := func(lens string) string {

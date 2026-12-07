@@ -57,13 +57,13 @@ type maybeLineage struct {
 
 	allv []SyntacticVersion
 
-	// programs holds the program built for each lens as checkLensTotality
+	// programs stores the program built for each lens as checkLensTotality
 	// proves it (internal/lensir). programErr says why a total lens has no
 	// program.
 	programs   lensir.Programs
 	programErr error
 
-	// missing holds the lenses absent from the edge into a provisional
+	// missing records the lenses absent from the edge into a provisional
 	// version, which bind tolerated (see provisional.go).
 	missing map[lensID]bool
 
@@ -867,7 +867,7 @@ func (ml *maybeLineage) checkReferences() error {
 // lacunas: everything a version's ID is computed over (internal/contenthash).
 // A hidden label belongs to the package it is declared in, and CUE's export
 // qualifies it by that package's import path wherever the value is exported
-// outside the package's instance, so the ID of a version holding one would
+// outside the package's instance, so the ID of a version containing one would
 // depend on how its lineage was loaded (#250). A hidden field beside a lens's
 // fields, in the lens's own body, is the lens's scratch space, and one beside
 // the lineage is the author's helper: neither is hashed, and both stay
@@ -956,7 +956,7 @@ func (ml *maybeLineage) checkHiddenLabels() error {
 			{lensA, " in its lacunas", pathLacunas, lacunaExprs},
 		} {
 			// The scope is the whole lens: a result may refer to the lens's
-			// helpers beside it, and its digest covers what they hold.
+			// helpers beside it, and its digest covers what they contain.
 			fv := cl.v.LookupPath(f.path)
 			hits := hiddenLabels(fv, cl.v.Path())
 			for _, h := range hiddenInSyntax(syn.Tree(), f.exprs) {
@@ -1013,7 +1013,7 @@ func hiddenLabels(v cue.Value, scope cue.Path) []hiddenLabel {
 type hiddenWalker struct {
 	scope cue.Path
 	hits  []hiddenLabel
-	// seen holds the labels found, by name and position; visited the values
+	// seen records the labels found, by name and position; visited the values
 	// walked, by path, position and expression, so that each is walked once.
 	seen, visited map[string]bool
 }

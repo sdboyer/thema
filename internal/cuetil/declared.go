@@ -12,11 +12,11 @@ import (
 // pattern constraint (e.g. [string]: T) matches is not, nor is one an open
 // struct's ... admits. Unlike closedness, this reports fields that sch merely
 // tolerates. A field a pattern matches is reported whole, with what its value
-// holds, as is any other undeclared field (see [PatternKey]). Where sch is a
-// disjunction, data needs to match only one of its branches.
+// contains, as is any other undeclared field (see [PatternKey]). Where sch is
+// a disjunction, data needs to match only one of its branches.
 //
 // A hidden field is not data, and is not checked: a schema declares none, and
-// a lens result holds none (bind refuses both, E0151).
+// a lens result has none (bind refuses both, E0151).
 func UndeclaredFields(ctx *cue.Context, data, sch cue.Value) []cue.Path {
 	w := walker{ctx: ctx}
 	return w.undeclared(data, sch, cue.MakePath(), nil)
@@ -43,7 +43,7 @@ func (w walker) undeclared(data, sch cue.Value, p cue.Path, b *LensField) []cue.
 
 	if alts := alternatives(sch, 0); len(alts) > 1 {
 		// Judge data only against alternatives it could be an instance of. One that
-		// can't hold the data at all (e.g. a default of []) would otherwise look
+		// can't accept the data at all (e.g. a default of []) would otherwise look
 		// like a perfect match, as there would be nothing in it to compare.
 		var fits []cue.Value
 		for _, a := range alts {

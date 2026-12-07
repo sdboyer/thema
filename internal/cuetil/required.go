@@ -6,7 +6,7 @@ import (
 	"cuelang.org/go/cue"
 )
 
-// RequiredPresent returns v with each required field it holds made regular, so
+// RequiredPresent returns v with each required field it has made regular, so
 // that v stands for any instance of the schema it is: every instance has every
 // required field, while v itself, being a schema, has none of them. Without
 // this, a reference to a required field of v is an incomplete error (required

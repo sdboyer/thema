@@ -708,8 +708,8 @@ func TestUpdate(t *testing.T) {
 }
 
 // byInput is a suite of a corpus of inputs: it accepts an input whose file
-// holds "ok", producing a value, and refuses any other with the codes the
-// file holds.
+// contains "ok", producing a value, and refuses any other with the codes the
+// file contains.
 var byInput = Suite{
 	Name:        "s",
 	Description: "a synthetic suite that reads its verdict from the input",

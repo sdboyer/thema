@@ -28,7 +28,7 @@ type translateConfig struct {
 // The unmapped fields are those the source schema does not declare and those
 // its lens leaves alone; translation decides each one's fate itself, carrying,
 // promoting or setting it aside (with a lacuna), or dropping one that only
-// held a default. A step that fails is reported as "translation step failed",
+// had a default. A step that fails is reported as "translation step failed",
 // with its error and the codes of its diagnostics. The handler's level decides
 // whether anything is reported.
 func WithLogger(l *slog.Logger) TranslateOption {
@@ -40,7 +40,7 @@ func WithLogger(l *slog.Logger) TranslateOption {
 // WithStepData adds the instance each step was given (input) and the one it
 // produced (output), each unified with its schema as the step sees it, as
 // JSON, to the records [WithLogger] reports. Instances
-// can be large, and can hold data that should not reach a log, so it is off
+// can be large, and can contain data that should not reach a log, so it is off
 // unless asked for. Without WithLogger it does nothing.
 func WithStepData() TranslateOption {
 	return func(c *translateConfig) {

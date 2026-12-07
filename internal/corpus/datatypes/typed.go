@@ -1,4 +1,4 @@
-// Package datatypes holds the Go types generated for the schema of each
+// Package datatypes contains the Go types generated for the schema of each
 // archive of the data corpus (testdata/data), one package per archive, named
 // for it, and [Registry], which binds each to its schema. TestData in
 // internal/corpus runs the corpus through them, and TestDataTypes generates
@@ -67,7 +67,7 @@ var anyNumbers = json.UnmarshalFromFunc(func(dec *jsontext.Decoder, v *any) erro
 	return err
 })
 
-// Number is the Go value a JSON number, n, takes where the Go type holds it
+// Number is the Go value a JSON number, n, takes where the Go type stores it
 // as any: an int64, a *big.Int for an integer outside int64's range, or a
 // float64 for a number with a fraction or an exponent, which is a float
 // even when its value is integral (docs/translation.md, A7). It is what

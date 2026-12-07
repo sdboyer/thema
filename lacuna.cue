@@ -104,7 +104,7 @@ LacunaTypes: {
 	// into first and last names. Nothing is lost, but the choice may be wrong.
 	AmbiguousMapping: "AmbiguousMapping"
 
-	// Defaulted lacunas indicate that a field in the target instance holds the
+	// Defaulted lacunas indicate that a field in the target instance has the
 	// target schema's default for the field because the source instance had no
 	// corresponding data. The value is a legitimate one chosen by the schema, not
 	// a placeholder, but it was inferred rather than stated.

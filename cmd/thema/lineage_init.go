@@ -30,7 +30,7 @@ type initCommand struct {
 	name    string
 	stdout  bool
 
-	// gen holds the new lineage's tip, generated, and tip is that file.
+	// gen contains the new lineage's tip, generated, and tip is that file.
 	gen *jenny.FS
 	tip authoring.File
 	err error
@@ -66,9 +66,9 @@ source, and writes the lineage's tip.thema in the lineage's directory, given
 by -l, the current directory by default. A lineage's name is its directory's
 base name: -l ship writes ship/tip.thema, for the lineage ship. --name ship,
 without -l, does the same; with -l, --name must be -l's base name. The
-directory is created if it does not exist, and a directory that already holds
-version files is refused: init does not overwrite a lineage. The new lineage
-is bound before it is written.
+directory is created if it does not exist, and a directory that already
+contains version files is refused: init does not overwrite a lineage. The new
+lineage is bound before it is written.
 
 The history is empty, so the tip cuts as 0.0; cut it with thema lineage cut
 once it is ready.
@@ -185,12 +185,12 @@ func (ic *initCommand) lineageDir(cmd *cobra.Command) (string, error) {
 }
 
 // write writes the new lineage's tip, ic.tip, as dir/tip.thema, once the
-// lineage it starts binds. A directory that already holds version files is
-// refused.
+// lineage it starts binds. A directory that already contains version files
+// is refused.
 func (ic *initCommand) write(cmd *cobra.Command, dir string) error {
 	if isAuthoringDir(dir) {
-		return diag.New(diag.E0623).Headlinef("%s already holds a lineage's version files", displayPath(dir)).
-			Help("init creates a new lineage and never overwrites one: give -l a directory that holds no version files").Err()
+		return diag.New(diag.E0623).Headlinef("%s already contains a lineage's version files", displayPath(dir)).
+			Help("init creates a new lineage and never overwrites one: give -l a directory that contains no version files").Err()
 	}
 	// The bind's diagnostics point into the tip, which is not on disk yet:
 	// they are rendered from its text, under the name its positions carry.

@@ -140,7 +140,7 @@ func (s *Session) bindNormal(f File, path string) cached {
 		v = v.LookupPath(p)
 		if !v.Exists() {
 			return cached{err: diag.New(diag.E0605).Headlinef("there is no value at %s in %s", path, f.Path).
-				Help("the lineage's path names the field of the file that holds the lineage").Err()}
+				Help("the lineage's path names the field of the file that contains the lineage").Err()}
 		}
 	}
 	lin, err := thema.BindLineage(root, p, s.rt)

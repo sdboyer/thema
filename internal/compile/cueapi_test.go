@@ -131,7 +131,7 @@ nested: req!: top
 			t.Errorf("%s: every alternative requires route, so it is required", base.name)
 		}
 		// q's alternatives differ, so its value is their disjunction, whose
-		// alternatives hold x.
+		// alternatives have x.
 		if !lookup(root, at("q.x")).Exists() || !e.optional(root, at("q.x")) {
 			t.Errorf("%s: q.x is declared in every alternative of q, and optional in one", base.name)
 		}

@@ -1,6 +1,6 @@
 #op: compile
 A move takes a source field's value as it is, so the target field must
-accept every value the source field may hold. Here count may be any integer,
+accept every value the source field may have. Here count may be any integer,
 and total accepts only non-negative ones.
 -- ship/history/0.0.thema --
 Schema: {

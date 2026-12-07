@@ -66,7 +66,7 @@ lenses: {
             "file": "/github.com/sdboyer/thema/lineage.cue",
             "line": 183,
             "col": 11,
-            "offset": 8135,
+            "offset": 8144,
             "origin": "thema"
           },
           "label": "in thema's own CUE"

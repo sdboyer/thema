@@ -53,7 +53,7 @@ func loadRuntime() *build.Instance {
 	return themaBI
 }
 
-// Runtime holds the set of CUE constructs available in the Thema CUE package,
+// Runtime keeps the set of CUE constructs available in the Thema CUE package,
 // allowing Thema's Go code to internally reuse the same native CUE functionality.
 //
 // Each Thema Runtime is bound to a single cue.Context, determined by the parameter

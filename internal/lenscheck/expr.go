@@ -567,7 +567,7 @@ func (w *walker) operand(x ast.Expr, c *exprCtx) (shape, bool) {
 	var out *shape
 	var res operandRes
 	if r, ok := w.resultRef(x); ok {
-		// The proof follows the reference to what the result holds there; the
+		// The proof follows the reference to what the result has there; the
 		// program reads the field, as CUE does.
 		res.result = &r
 	}
@@ -867,7 +867,7 @@ func (w *walker) listLength(l *ast.ListLit, c *exprCtx) (shape, bool) {
 			// the one before: the list has up to the product of their
 			// lengths, exactly it when nothing filters. A pattern tested
 			// before a for clause guards the iteration: where it fails, the
-			// list is empty, and where it holds, the source is read under it.
+			// list is empty, and where it is true, the source is read under it.
 			last := -1
 			for i, cl := range e.Clauses {
 				if _, ok := cl.(*ast.ForClause); ok {
@@ -924,8 +924,8 @@ func (w *walker) listLength(l *ast.ListLit, c *exprCtx) (shape, bool) {
 var lengthRange = interval{lo: big.NewInt(0), hi: big.NewInt(math.MaxInt64)}
 
 // forLength bounds the length of the source list the for clause fc iterates,
-// read under the patterns gs. Nil where no alternative of the source can hold
-// (a dead arm): the clause produces nothing.
+// read under the patterns gs. Nil where no alternative of the source is
+// possible (a dead arm): the clause produces nothing.
 func (w *walker) forLength(fc *ast.ForClause, gs []pattern, c *exprCtx) (*interval, bool) {
 	p, ok := w.pathOf(fc.Source)
 	if !ok {
@@ -1083,7 +1083,7 @@ func exactNote(s shape) string {
 	return ""
 }
 
-// head is [if cond {then}, els][0]: then when cond holds, otherwise els.
+// head is [if cond {then}, els][0]: then when cond is true, otherwise els.
 type head struct {
 	cond, then, els ast.Expr
 	// conditional is set where the fallback is itself a comprehension, so

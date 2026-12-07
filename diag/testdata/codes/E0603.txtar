@@ -1,7 +1,7 @@
 #op: cli
 #args: data validate -l two -p lin data.json
-A directory given with -l holds more than one CUE package, and more than
-one of them holds a lineage. thema cannot choose; name one file, or move the
+A directory given with -l contains more than one CUE package, and more than
+one of them contains a lineage. thema cannot choose; name one file, or move the
 lineages apart.
 -- two/a.cue --
 package a
@@ -45,7 +45,7 @@ lin: thema.Lineage & {
     {
       "code": "E0603",
       "severity": "error",
-      "headline": "packages a and b at the lineage path both hold a lineage",
+      "headline": "packages a and b at the lineage path both contain a lineage",
       "help": [
         "name one package's file with -l, or move the lineages apart"
       ]
@@ -58,6 +58,6 @@ lin: thema.Lineage & {
   }
 }
 -- out/text --
-error[E0603]: packages a and b at the lineage path both hold a lineage
+error[E0603]: packages a and b at the lineage path both contain a lineage
   |
   = help: name one package's file with -l, or move the lineages apart
